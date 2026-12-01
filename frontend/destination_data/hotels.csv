@@ -1,0 +1,91 @@
+hotel_id,location_id,name,band,nightly_price_pkr_low,nightly_price_pkr_high,price_season,room_type,source_url,confidence,date_checked
+hunza_best_western_premier,hunza,Best Western Premier Hotel Karim Abad,mid,17850,24000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,low,2026-11-27
+hunza_eagles_nest_hotel,hunza,Eagle's Nest Hotel,mid,10000,20000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,medium,2026-11-27
+hunza_luxus_attabad,hunza,Luxus Hunza Attabad Lake Resort,luxury,35000,50000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,medium,2026-11-27
+hunza_old_hunza_inn,hunza,Old Hunza Inn,budget,3000,3000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,low,2026-11-27
+hunza_serena_hotel,hunza,Hunza Serena Hotel,luxury,25000,45000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,medium,2026-11-27
+hunza_tourist_cottage,hunza,Tourist Cottage,budget,2000,3000,off-peak,double room,https://gilgitbaltistandiscoveries.com/2026/10/26/best-hotels-in-hunza-valley/,medium,2026-11-27
+skardu_himmel_by_luxus,skardu,Himmel Skardu by Luxus,luxury,30000,45000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,medium,2026-11-27
+skardu_hotel_himalaya,skardu,Hotel Himalaya Skardu,mid,14000,24000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,medium,2026-11-27
+skardu_hotel_mashabrum,skardu,Hotel Mashabrum,budget,8000,16000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,medium,2026-11-27
+skardu_hotel_one,skardu,Hotel One Skardu,mid,15000,26000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,medium,2026-11-27
+skardu_k2_hotel_green_pak,skardu,K2 Hotel by Green Pak,budget,8000,15000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,medium,2026-11-27
+skardu_shangrila_resort,skardu,Shangrila Resort Skardu,luxury,20000,45000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,low,2026-11-27
+gilgit_grand_continental_hotel,gilgit,Grand Continental Hotel,mid,4000,6000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,medium,2026-11-27
+gilgit_madina_hotel_2,gilgit,Madina Hotel 2,budget,4000,8000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,medium,2026-11-27
+gilgit_marcopolo_hotel,gilgit,MarcoPolo Hotel,budget,3500,5000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,medium,2026-11-27
+gilgit_ptdc_motel,gilgit,PTDC Gilgit Motel,mid,5000,8000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,medium,2026-11-27
+gilgit_ramada_resort,gilgit,Ramada Resort by Wyndham Gilgit,luxury,23500,40000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,medium,2026-11-27
+gilgit_serena_hotel,gilgit,Gilgit Serena Hotel,luxury,23000,50000,peak,double room,https://www.gilgitbaltistanguide.com/gilgit/hotels,low,2026-11-27
+naran_hotel_demanchi,naran,Hotel Demanchi,budget,4000,8000,peak,double room,https://walnutriversideresort.com/best-hotels-naran-kaghan/,medium,2026-11-27
+naran_hotel_one,naran,Hotel One Naran,mid,11500,16200,peak,double room,https://www.sarai24.com/hotel/h1naran?city=Naran&checkin=2026-11-23&checkout=2026-11-24&adults=2&children=0&promo_code=,low,2026-11-27
+naran_maisonette,naran,Maisonette Hotels and Resorts Naran,luxury,15000,30000,peak,double room,https://walnutriversideresort.com/best-hotels-naran-kaghan/,medium,2026-11-27
+naran_pine_park_hotel,naran,Pine Park Hotel,mid,8000,18000,peak,double room,https://walnutriversideresort.com/best-hotels-naran-kaghan/,medium,2026-11-27
+naran_sarai_hotel,naran,The Sarai Hotel and Resort,luxury,22110,23800,peak,double room,https://www.pakistantravelguide.pk/hotel-location/hotels-in-naran-kaghan/,low,2026-11-27
+naran_trout_village_resort,naran,Trout Village Resort,budget,5000,5000,peak,double room,https://flypakistan.pk/attractions-details.php?attractionname=Shogran&hid=167,low,2026-11-27
+swat_greens_hotel_kalam,swat,Greens Hotel Kalam,mid,8500,10500,peak,double room,https://guestkor.com/browse/compare?id1=8&id2=72,medium,2026-11-27
+swat_hotel_nezara,swat,"Hotel Nezara, Fizaghat",budget,5125,5125,peak,double room,https://guestkor.com/browse/hotel/8/swat-serena-hotel-Swat-5de4abd7eec49?Hotels_page=7&Hotels_sort=type&tab=hotel,low,2026-11-27
+swat_pameer_hotel_kalam,swat,"Pameer Hotel and Restaurant, Kalam",budget,3875,3875,peak,double room,https://guestkor.com/browse/hotel/8/swat-serena-hotel-Swat-5de4abd7eec49?Hotels_page=7&Hotels_sort=type&tab=hotel,low,2026-11-27
+swat_pearl_continental_malam_jabba,swat,Pearl Continental Hotel Malam Jabba,luxury,37600,42700,peak,double room,https://www.pakistantravelguide.pk/hotel/pearl-continental-malam-jabba/,medium,2026-11-27
+swat_rock_water_resort_kalam,swat,"Rock Water Resort, Kalam",mid,10000,15000,peak,double room,https://guestkor.com/browse/room/1063/master-bedroom-rockwater-resort-swat-60a780f6eb020?tab=hotels&Hotels_sort=city&Hotels_page=2&page=3&per-page=21,low,2026-11-27
+swat_serena_hotel,swat,Swat Serena Hotel,luxury,25000,28000,peak,double room,https://guestkor.com/browse/hotel/8/swat-serena-hotel-Swat-5de4abd7eec49?Hotels_page=7&Hotels_sort=type&tab=hotel,medium,2026-11-27
+murree_cecil_hotel,murree,Cecil by Pearl Continental,luxury,21192,21192,off-peak,double room,https://www.wego.pk/hotels/pakistan?bow_only=true&wg_source=facebook&wg_medium=Display&wg_campaign=FB-Display-UA-PK-Hotels-Domestic-web&App-BOW-VID,low,2026-11-27
+murree_grand_heights_hotel,murree,Grand Heights Hotel,budget,3977,3977,off-peak,double room,https://www.wego.pk/hotels/pakistan?bow_only=true&wg_source=facebook&wg_medium=Display&wg_campaign=FB-Display-UA-PK-Hotels-Domestic-web&App-BOW-VID,low,2026-11-27
+murree_grand_taj_hotel,murree,Grand Taj Hotel,budget,6500,7500,off-peak,double room,https://grandtajhotel.com/,medium,2026-11-27
+murree_holiday_grand_resort_bhurban,murree,Holiday Grand Resort Bhurban,mid,19758,19758,off-peak,double room,https://www.wego.pk/hotels/pakistan?bow_only=true&wg_source=facebook&wg_medium=Display&wg_campaign=FB-Display-UA-PK-Hotels-Domestic-web&App-BOW-VID,low,2026-11-27
+murree_hotel_one_mall_road,murree,Hotel One Mall Road Murree,mid,12710,17064,peak,double room,https://www.wego.pk/hotels/pakistan?bow_only=true&wg_source=facebook&wg_medium=Display&wg_campaign=FB-Display-UA-PK-Hotels-Domestic-web&App-BOW-VID,low,2026-11-27
+murree_pearl_continental_bhurban,murree,Pearl Continental Hotel Bhurban,luxury,25000,45000,peak,double room,https://www.drift.com.pk/hotels/828d8ad8-b8c7-4d98-8c6a-2ba637508980,low,2026-11-27
+chitral_al_mughal_hotel,chitral,Al Mughal Hotel,budget,1500,3000,off-peak,double room,https://guestkor.com/browse/room/286/master-bedroom--al-mughal-hotel-chitral-5e099f6ecd9f4?tab=tour&Tours_sort=views&page=8&per-page=21,medium,2026-11-27
+chitral_ayun_fort_inn,chitral,Ayun Fort Inn,mid,7299,7299,off-peak,double room,https://guestkor.com/browse/room/293/2-bedroom---double-bedroom-ayun-fort-inn-chitral-5e09c7dca1451?tab=tour&Tours_page=3&Tours_sort=price.desc&page=8&per-page=21,low,2026-11-27
+chitral_gahirat_castle_hotel,chitral,Gahirat Castle Hotel,budget,3500,5000,off-peak,double room,https://guestkor.com/browse/room/460/3-bedroom-triple-bedroom-gahirat-castle-hotel-chitral-5e3e579ee192c?tab=blog,medium,2026-11-27
+chitral_hindukush_heights,chitral,Hindukush Heights,luxury,8900,35000,peak,double room,https://guestkor.com/browse/hotel/112/hindukush-heights-Chitral-5e0996f177dcf?tab=policy,medium,2026-11-27
+chitral_hindukush_sarai,chitral,Hindukush Sarai,mid,8000,16000,off-peak,double room,https://hindukushsarai.com/,low,2026-11-27
+chitral_terichmir_view_hotel,chitral,Terichmir View Hotel,luxury,25000,25000,peak,double room,https://terichmirviewhotel.com/accommodation/signature-room/,low,2026-11-27
+dir_green_valley_hotel,dir,Green Valley Hotel,mid,4000,7000,peak,double room,https://adventuretravelpakistan.com/kumrat-valley-adventure-travel-pakistan/,medium,2026-11-27
+dir_kumrat_wood_huts_resort,dir,Kumrat Wood Huts and Resort,luxury,13500,13500,peak,double room,https://kumrattourism.com/shop-2/kumrat-wood-huts-resort-family-guest-house-in-kumrat-valley-near-panchkora-river/,low,2026-11-27
+dir_panjkora_hotel_resort,dir,Panjkora Hotel and Resort,luxury,25000,25000,peak,double room,https://theneutral.pk/best-hotel-kumrat-valley/,low,2026-11-27
+dir_ptdc_motel_thal,dir,PTDC Motel Thal,mid,5000,8000,peak,double room,https://adventuretravelpakistan.com/kumrat-valley-adventure-travel-pakistan/,medium,2026-11-27
+dir_seven_star_hotel,dir,Seven Star Hotel and Restaurant,budget,3500,3500,off-peak,double room,https://guestkor.com/browse/room/1092/3-bedroom-seven-star-hotel---restaurant-dir-60c06149ee48e?tab=hotels&Hotels_sort=themes.desc,low,2026-11-27
+dir_sher_khan_hotel,dir,Sher Khan Hotel,budget,3000,3000,off-peak,double room,https://guestkor.com/browse/hotel/388/sher-khan-hotel-Dir-5f01d9bcb05c3?tab=policy,low,2026-11-27
+neelum_hotel_liore_keran,neelum,Hotel Liore Keran,luxury,22000,22000,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+neelum_ibex_cottage_sharda,neelum,Ibex Cottage Sharda,budget,3500,3500,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+neelum_kutton_jagran_resort,neelum,Kutton Jagran Resort,budget,4500,4500,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+neelum_mir_continental_keran,neelum,Mir Continental Keran,mid,6000,6000,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+neelum_roameo_resort_sharda,neelum,Roameo Resort Sharda,luxury,45000,45000,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+neelum_state_continental_kel,neelum,State Continental Kel,mid,7000,7000,peak,double room,https://www.pakistantravelguide.pk/hotel-location/neelum-valley/,low,2026-11-27
+hunza_cathedral_view_guesthouse,hunza,Cathedral View Guesthouse,budget,1500,4000,peak,double room,https://karakoramtreks.com/blog/hunza-valley-travel-guide-2026/,low,2026-11-28
+hunza_hunza_view_hotel,hunza,Hunza View Hotel,mid,3500,12000,peak,double room,https://guestkor.com/browse/hotel/161/hunza-view-hotel-Hunza-5e19a579d164d,low,2026-11-28
+hunza_darbar_hotel,hunza,Hunza Darbar Hotel,mid,18000,35000,peak,double room,https://pakistantourntravel.com/hotels/hunza-darbar-hotel/,low,2026-11-28
+hunza_pc_attabad_lake_hotel,hunza,PC Attabad Lake Hotel,luxury,28854,45000,peak,double room,https://hunza-tours.com/hotels-in-hunza/pc-attabad-lake-hotel/,low,2026-11-28
+skardu_ptdc_motel,skardu,PTDC Motel Skardu,budget,3500,9000,peak,double room,https://northwaytours.com/hotels/ptdc-motel-skardu,low,2026-11-28
+skardu_concordia_motel,skardu,Concordia Motel Baltistan,mid,10000,15000,peak,double room,https://concordiamotelbaltistan.com/rooms/?shb-orderby=2,medium,2026-11-28
+skardu_mountain_lodge,skardu,Hotel Mountain Lodge Skardu,mid,13150,30000,peak,double room,https://bookin.pk/hotel/hotel-mountain-lodge-skardu,low,2026-11-28
+skardu_byarsa_hotel,skardu,Byarsa Hotel,luxury,22000,38000,peak,double room,https://www.gilgitbaltistanguide.com/skardu/hotels,low,2026-11-28
+gilgit_saman_hotel,gilgit,Saman Hotel,budget,5000,10000,peak,double room,https://bookkaaro.com/listing/saman-hotel-gilgit-marvelous-holidays-hotels-resorts-gilgit,medium,2026-11-28
+gilgit_park_hotel,gilgit,Park Hotel Gilgit,mid,5920,18000,peak,double room,https://www.pakistantravelguide.pk/hotel/park-hotel-gilgit/?tab=rooms,low,2026-11-28
+gilgit_destination_hotel,gilgit,Destination Hotel Gilgit,mid,15500,22500,peak,double room,https://www.pakistantravelguide.pk/hotel/destination-hotel-gilgit/,low,2026-11-28
+gilgit_riverdale_resort,gilgit,Riverdale Resort Gilgit,luxury,20000,25000,peak,double room,https://www.graana.com/blog/exploring-the-best-hotels-in-gilgit/,low,2026-11-28
+naran_paradise_guest_house,naran,Paradise Guest House Naran,budget,3800,4800,peak,double room,https://narantours.pk/hotels-in-naran/paradise-naran/,medium,2026-11-28
+naran_hotel_silver_oaks,naran,Hotel Silver Oaks Naran,mid,9500,11999,peak,double room,https://flypakistan.pk/oldflypak/city/hotels-in-naran.php,low,2026-11-28
+naran_arcadian_peridot,naran,Arcadian Peridot Naran,mid,15000,20000,peak,double room,https://www.kpkpeshawar.com/73/how-to-plan-a-summer-vacation-from-peshawar-to-naran-valley,low,2026-11-28
+naran_falettis_grand,naran,Falettis Grand Naran,luxury,25960,28910,peak,double room,https://pkworld.pk/hotel/falattis-grand-naran-45/26-11-2026/27-11-2026/2/0,medium,2026-11-28
+swat_sangam_hotel,swat,Sangam Hotel Kalam,budget,2000,2500,peak,double room,https://guestkor.com/browse/hotel/71/sangam-hotel-Swat-5de63c1fce498?tab=hotel&Hotels_page=2&Hotels_sort=views&page=2&per-page=21,low,2026-11-28
+swat_royal_elite_hotel,swat,Royal Elite Hotel Kalam,mid,9938,12775,peak,double room,https://pk.trip.com/hotels/kalam-hotels-list-472135/,low,2026-11-28
+swat_zen_luxus,swat,Zen Luxus Kalam,mid,15500,26794,peak,double room,https://flypakistan.pk/oldflypak/city/hotels-in-kalam.php,low,2026-11-28
+swat_walnut_heights,swat,Walnut Heights by Roomy Kalam,luxury,16800,37300,peak,double room,https://www.pakistantravelguide.pk/hotel/roomy-walnut-heights/,low,2026-11-28
+murree_lockwood_hotel,murree,Lockwood Hotel Murree,budget,8000,13000,peak,double room,https://murreeroad.org/hotels/lockwood-hotel-murree,low,2026-11-28
+murree_fiora_hotel,murree,Fiora Hotel Murree,mid,11000,19000,peak,double room,https://www.ideasbeat.com/fiora-hotel-murree.html,low,2026-11-28
+murree_hotel_one_bhurban,murree,Hotel One Bhurban,mid,22093,40596,peak,double room,https://one-murree.ohotel.pk/,medium,2026-11-28
+murree_ramada_resort,murree,Ramada by Wyndham Murree,luxury,38000,40000,peak,double room,https://FlyPakistan.pk/hotel.php?hotelname=Ramada+Resort+Murree&hid=NjEwSVRTTVlfU0VDUkVUX1ZBTFVFQ09ERQ%3D%3D&lat=33.90614&long=73.39501,medium,2026-11-28
+chitral_al_farooq_hotel,chitral,Al-Farooq Hotel & Restaurant,budget,1820,2000,off-peak,double room,https://guestkor.com/browse/hotel/228/al-farooq-hotel---restaurant-Chitral-5e3e5b751197e?Tours_page=7&tab=tour&Tours_sort=type,low,2026-11-28
+chitral_chitral_inn,chitral,Chitral Inn,mid,8000,14500,peak,double room,https://www.pakistantravelguide.pk/hotel/chitral-inn/,medium,2026-11-28
+chitral_ptdc_motel_chitral,chitral,PTDC Motel Chitral,mid,8097,8699,off-peak,double room,https://guestkor.com/browse/room/291/master-bedroom--ptdc-motel-chitral-chitral-5e09c2df45cab?tab=tour&Tours_page=2&page=8&per-page=21,low,2026-11-28
+chitral_pamir_riverside_inn,chitral,Pamir Riverside Inn Hotel,luxury,8370,9000,off-peak,double room,https://guestkor.com/browse/room/290/master-bedroom--pamir-riverside-inn-hotel-chitral-5e09bfde2cc12?tab=destination&Locations_sort=type,low,2026-11-28
+dir_kumrat_hotel_resorts,dir,Kumrat Hotel & Resorts,budget,1500,3000,peak,double room,https://guestkor.com/browse/room/1067/1-bedroom-kumrat-hotel---resorts-dir-60ae1bae1c777,low,2026-11-28
+dir_shelton_rezidor_kumrat,dir,Shelton Rezidor Hotel Kumrat Road,mid,9682,10500,peak,double room,https://trek.pk/listings/dir,low,2026-11-28
+dir_burj_al_kumrat,dir,Burj al Kumrat Hotel,mid,6999,10999,peak,double room,https://guestkor.com/browse/room/1088/2-bedroom-burj-al-kumrat-hotel-dir-60bf05aedda64?tab=hotels&Hotels_sort=price&Hotels_page=2,low,2026-11-28
+dir_serene_hotel_kalkot,dir,The Serene Hotel & Restaurant,luxury,7500,22000,peak,double room,https://newsguru.pk/hotels-in-kumrat-valley-pakistan/,low,2026-11-28
+neelum_wadi_resort_sharda,neelum,Wadi Resort Sharda,budget,2500,3500,peak,double room,https://guestkor.com/browse/hotel/276/wadi-resort-Muzaffarabad-5e81c582c9e92?tab=policy,low,2026-11-28
+neelum_neelum_elites_keran,neelum,Neelum Elites Keran,mid,8500,23500,peak,double room,https://www.pakistantravelguide.pk/hotel/neelum-elites/,low,2026-11-28
+neelum_wanderlust_chapter_1,neelum,Wanderlust Chapter 1 Arang Kel,mid,9200,14950,peak,double room,https://traverse-pakistan.vercel.app/hotels/wanderlust-chapter-1-arrang-kel,low,2026-11-28
+neelum_keran_retreat,neelum,Keran Retreat,luxury,15000,30000,peak,double room,https://www.pakistantravelguide.pk/hotel/keran-retreat/,low,2026-11-28
