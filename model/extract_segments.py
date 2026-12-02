@@ -211,6 +211,24 @@ def is_fragment_or_header(text):
     return False
 
 
+def is_non_forecast_rainfall_statistics(text):
+    """Identifies rainfall summaries that describe past or normal conditions."""
+    statistical_patterns = (
+        r'\brainfall\s+departure\b',
+        r'\barea[-\s]+averaged\s+departure\b',
+        r'\bdeparture\s+of\s+rainfall\s+from\s+(?:the\s+)?normal\b',
+        r'\bclimatologically\s+(?:dry|wet)\b',
+    )
+    forecast_pattern = (
+        r'\b(?:expected|expect|forecast(?:ed|ing)?|likely|will|may|might|could|'
+        r'warning|alert|issued)\b'
+    )
+    return (
+        any(re.search(pattern, text, re.IGNORECASE) for pattern in statistical_patterns)
+        and not re.search(forecast_pattern, text, re.IGNORECASE)
+    )
+
+
 def is_precaution_section_heading(text):
     """Identifies headings whose contents are public guidance, not forecasts."""
     return bool(re.search(
@@ -588,6 +606,7 @@ def process_single_pdf(fpath):
             blocks.append(b_str)
 
     kept_segments = []
+    filtered_rainfall_statistics = 0
     pdf_direct_locs = set()
     pdf_implied_locs = set()
     seg_idx = 1
@@ -630,6 +649,9 @@ def process_single_pdf(fpath):
         imp_hits = sorted(list(imp_hits))
         matched_region_str = ', '.join(sorted(matched_regions)) if imp_hits else ''
         if not d_hits and not imp_hits:
+            continue
+        if is_non_forecast_rainfall_statistics(b_clean):
+            filtered_rainfall_statistics += 1
             continue
 
         # Determine Section Name
@@ -698,6 +720,11 @@ def process_single_pdf(fpath):
 
     # Document-level audit notes
     notes = []
+    if filtered_rainfall_statistics:
+        if kept_segments:
+            notes.append('Excluded non-forecast rainfall statistics')
+        else:
+            notes.append('Only rainfall statistics matched target regions; no forecast segments kept')
     if section1_was_image:
         notes.append('Section 1 was image map; extracted text from Section 2')
     if is_glof:

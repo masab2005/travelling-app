@@ -5,6 +5,11 @@ import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SavedTripRecord } from '../../types/trip';
 import type { TripSetupAnswers } from '../../types/trip-setup';
+import {
+  createSavedTrip,
+  getSavedTrips,
+  updateSavedTrip,
+} from '../../services/saved-trips';
 import { AuthProvider, useAuth } from '../AuthContext';
 import { TripProvider, useTrips } from '../TripContext';
 
@@ -17,8 +22,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
-const SESSION_STORAGE_KEY = 'safesafar.mock-session.v1';
-const TRIPS_STORAGE_KEY = 'safesafar.saved-trips.v1';
+jest.mock('../../services/saved-trips', () => ({
+  __esModule: true,
+  getSavedTrips: jest.fn(),
+  createSavedTrip: jest.fn(),
+  updateSavedTrip: jest.fn(),
+}));
 
 const ANSWERS: TripSetupAnswers = {
   city: 'Islamabad',
@@ -29,6 +38,14 @@ const ANSWERS: TripSetupAnswers = {
   budgetPkr: 60000,
   travelers: 2,
   priority: 'cheap',
+};
+
+const SAVED_TRIP: SavedTripRecord = {
+  id: 'demo-trip-hunza-skardu',
+  ownerId: 'demo',
+  createdAt: '2022-07-19T00:00:00.000Z',
+  hotelBand: 'mid',
+  answers: ANSWERS,
 };
 
 function SignInDemo() {
@@ -55,91 +72,111 @@ function TripStoreProbe({
 
 async function renderSignedInStore(
   capture: (store: ReturnType<typeof useTrips>) => void,
-  signIn = true,
 ) {
   return render(
     <AuthProvider>
       <TripProvider>
-        {signIn ? <SignInDemo /> : null}
+        <SignInDemo />
         <TripStoreProbe capture={capture} />
       </TripProvider>
     </AuthProvider>,
   );
 }
 
-describe('TripContext persistence', () => {
-  let storedValues: Record<string, string>;
-
+describe('TripContext mock backend', () => {
   beforeEach(() => {
-    storedValues = {};
-    jest.mocked(AsyncStorage.getItem).mockImplementation(
-      async (key) => storedValues[key] ?? null,
-    );
-    jest.mocked(AsyncStorage.setItem).mockImplementation(
-      async (key, value) => {
-        storedValues[key] = value;
-      },
-    );
-    jest.mocked(AsyncStorage.removeItem).mockImplementation(
-      async (key) => {
-        delete storedValues[key];
-      },
+    jest.mocked(AsyncStorage.getItem).mockResolvedValue(null);
+    jest.mocked(getSavedTrips).mockResolvedValue([SAVED_TRIP]);
+    jest.mocked(createSavedTrip).mockResolvedValue({
+      ...SAVED_TRIP,
+      id: 'trip-created',
+      hotelBand: 'budget',
+    });
+    jest.mocked(updateSavedTrip).mockImplementation(
+      async (_ownerId, id, answers, hotelBand) => ({
+        ...SAVED_TRIP,
+        id,
+        answers,
+        hotelBand,
+      }),
     );
   });
 
-  it('saves a trip for the signed-in user and reloads it from local storage', async () => {
-    storedValues[TRIPS_STORAGE_KEY] = JSON.stringify({
-      demo: [
-        {
-          id: 'trip-legacy',
-          ownerId: 'demo',
-          createdAt: '2026-11-29T12:00:00.000Z',
-          answers: ANSWERS,
-        },
-      ],
-    });
+  it('loads the signed-in user trips from the JSON backend', async () => {
     let capturedStore: ReturnType<typeof useTrips> | undefined;
-    const capture = (store: ReturnType<typeof useTrips>) => {
+    const screen = await renderSignedInStore((store) => {
       capturedStore = store;
-    };
-    const getCapturedStore = () => capturedStore;
-    const firstMount = await renderSignedInStore(capture);
+    });
     await waitFor(() => {
-      expect(firstMount.getByTestId('trip-store-state')).toHaveTextContent(
+      expect(screen.getByTestId('trip-store-state')).toHaveTextContent(
         'ready:1',
       );
     });
+    expect(jest.mocked(getSavedTrips)).toHaveBeenCalledWith('demo');
+    expect(capturedStore?.getTripById(SAVED_TRIP.id)).toEqual(SAVED_TRIP);
+  });
 
-    const storeBeforeSave = getCapturedStore();
-    if (storeBeforeSave === undefined) {
-      throw new Error('Trip store did not initialize.');
-    }
-    let createdTrip: SavedTripRecord | undefined;
-    await act(async () => {
-      createdTrip = await storeBeforeSave.createTrip(ANSWERS, 'budget');
+  it('creates a trip in the JSON backend and updates the visible list', async () => {
+    let capturedStore: ReturnType<typeof useTrips> | undefined;
+    const screen = await renderSignedInStore((store) => {
+      capturedStore = store;
     });
-    expect(createdTrip).toBeDefined();
-    expect(storedValues[TRIPS_STORAGE_KEY]).toBeDefined();
-    expect(storedValues[SESSION_STORAGE_KEY]).toBe('demo');
-    firstMount.unmount();
-
-    capturedStore = undefined;
-    const secondMount = await renderSignedInStore(capture, false);
     await waitFor(() => {
-      expect(secondMount.getByTestId('trip-store-state')).toHaveTextContent(
-        'ready:2',
+      expect(screen.getByTestId('trip-store-state')).toHaveTextContent(
+        'ready:1',
       );
     });
-    const storeAfterReload = getCapturedStore();
-    if (createdTrip === undefined || storeAfterReload === undefined) {
-      throw new Error('Saved trip did not reload.');
+    const store = capturedStore;
+    if (store === undefined) {
+      throw new Error('Trip store did not initialize.');
     }
-    expect(storeAfterReload.getTripById(createdTrip.id)?.answers).toEqual(
+
+    await act(async () => {
+      await store.createTrip(ANSWERS, 'budget');
+    });
+
+    expect(jest.mocked(createSavedTrip)).toHaveBeenCalledWith(
+      'demo',
       ANSWERS,
-    );
-    expect(storeAfterReload.getTripById(createdTrip.id)?.hotelBand).toBe(
       'budget',
     );
-    expect(storeAfterReload.getTripById('trip-legacy')?.hotelBand).toBe('mid');
+    expect(screen.getByTestId('trip-store-state')).toHaveTextContent('ready:2');
+    expect(capturedStore?.getTripById('trip-created')?.hotelBand).toBe('budget');
+  });
+
+  it('updates the same trip after an approved repair', async () => {
+    let capturedStore: ReturnType<typeof useTrips> | undefined;
+    const screen = await renderSignedInStore((store) => {
+      capturedStore = store;
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('trip-store-state')).toHaveTextContent(
+        'ready:1',
+      );
+    });
+    const updatedAnswers: TripSetupAnswers = {
+      ...ANSWERS,
+      places: ['naran'],
+    };
+    const store = capturedStore;
+    if (store === undefined) {
+      throw new Error('Trip store did not initialize.');
+    }
+
+    await act(async () => {
+      await store.updateTrip(SAVED_TRIP.id, updatedAnswers, 'luxury');
+    });
+
+    expect(jest.mocked(updateSavedTrip)).toHaveBeenCalledWith(
+      'demo',
+      SAVED_TRIP.id,
+      updatedAnswers,
+      'luxury',
+    );
+    expect(screen.getByTestId('trip-store-state')).toHaveTextContent('ready:1');
+    expect(capturedStore?.getTripById(SAVED_TRIP.id)).toMatchObject({
+      answers: updatedAnswers,
+      hotelBand: 'luxury',
+    });
   });
 });

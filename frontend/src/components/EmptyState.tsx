@@ -78,7 +78,8 @@ const styles = StyleSheet.create({
     maxWidth: 320,
   },
   action: {
-    alignSelf: 'stretch',
+    alignSelf: 'center',
+    width: '100%',
     marginTop: theme.spacing.space300,
     maxWidth: 320,
   },

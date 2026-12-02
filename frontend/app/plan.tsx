@@ -30,7 +30,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme';
 import { useTrips } from '../src/store/TripContext';
 import { DESTINATIONS } from '../src/data/destinations';
-import { todayLine, toIsoDate } from '../src/utils/date';
+import { toIsoDate } from '../src/utils/date';
 import { deriveItinerary } from '../src/utils/itinerary';
 import { bannerSummary } from '../src/utils/safety';
 import {
@@ -229,12 +229,7 @@ export default function Plan() {
         ListHeaderComponent={
           <View style={styles.header}>
             <PlanSummary answers={answers} />
-            <View style={styles.bannerWrap}>
-              <SafetyBanner summary={summary} testID="safety-banner" />
-              <Text style={styles.freshness}>
-                {`Mock advisories checked ${todayLine(now)}. Demo data, not real NDMA advisories.`}
-              </Text>
-            </View>
+            <SafetyBanner summary={summary} testID="safety-banner" />
             <ViewToggle view={view} onChange={setView} />
             <View style={styles.sectionWrap}>
               <SectionHeading
@@ -305,16 +300,6 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: theme.spacing.space200,
-  },
-  bannerWrap: {
-    gap: theme.spacing.space100,
-  },
-  // The freshness line: when the advisories were last checked.
-  // The data is mock for now, and the line says so in plain
-  // words, so a demo check is never mistaken for a real one.
-  freshness: {
-    ...theme.typography.caption,
-    color: theme.colors.textSubtle,
   },
   sectionWrap: {
     marginBottom: theme.spacing.space050,

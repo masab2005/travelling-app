@@ -51,7 +51,7 @@ export type BannerSummary = {
 };
 
 // The banner answers one question first: is my trip safe right
-// now? The worst stop sets the banner: red beats yellow beats
+// now? The worst stop sets the banner: red alert beats caution beats
 // grey beats green. The body names the reason in plain words,
 // using the advisory sentence when there is one.
 export function bannerSummary(
@@ -72,7 +72,7 @@ export function bannerSummary(
         count === 1 ? '1 stop needs attention' : `${count} stops need attention`,
       body:
         alerts[0].advisoryText ??
-        `A high alert covers ${alerts[0].name}.`,
+        `A red alert covers ${alerts[0].name}.`,
     };
   }
   if (watches.length > 0) {
@@ -83,7 +83,7 @@ export function bannerSummary(
         count === 1 ? '1 stop needs attention' : `${count} stops need attention`,
       body:
         watches[0].advisoryText ??
-        `A watch advisory covers ${watches[0].name}.`,
+        `A caution advisory covers ${watches[0].name}.`,
     };
   }
   if (noData.length > 0) {

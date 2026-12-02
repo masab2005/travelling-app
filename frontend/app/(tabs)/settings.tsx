@@ -237,13 +237,7 @@ export default function Settings() {
             </Text>
             <View style={styles.divider} />
             <Text style={styles.aboutMeta}>
-              Advisories last checked: today, 8:00 am
-            </Text>
-            <Text style={styles.aboutMeta}>
               Version {Constants.expoConfig?.version ?? '1.0.0'}
-            </Text>
-            <Text style={styles.demoNotice}>
-              Preview only: advisory data is mock data, not a live feed.
             </Text>
           </View>
         </View>
@@ -353,8 +347,6 @@ export default function Settings() {
             <Text style={styles.modalTitle}>Delete your account?</Text>
             <Text style={styles.modalBody}>
               This removes your account from this app and cannot be undone.
-              This demo keeps accounts in memory only; sample trips are not
-              saved to your account.
             </Text>
             <View style={styles.modalActions}>
               <Pressable
@@ -532,11 +524,6 @@ const styles = StyleSheet.create({
     ...theme.typography.secondary,
     color: theme.colors.textSubtle,
     marginTop: theme.spacing.space100,
-  },
-  demoNotice: {
-    ...theme.typography.caption,
-    color: theme.colors.warning.text,
-    marginTop: theme.spacing.space150,
   },
   deleteSection: {
     marginTop: theme.spacing.space100,

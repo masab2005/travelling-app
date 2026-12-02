@@ -16,8 +16,8 @@ import type { TripSafety } from '../types/trip';
 // the extra value.
 export const SAFETY_WORD: Record<TripSafety | 'nodata', string> = {
   safe: 'Safe',
-  watch: 'Watch',
-  alert: 'Alert',
+  watch: 'Caution',
+  alert: 'Red alert',
   nodata: 'No data yet',
 };
 

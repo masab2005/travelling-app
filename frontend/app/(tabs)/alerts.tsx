@@ -1,55 +1,111 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { theme } from '../../src/theme';
-import { DESTINATIONS } from '../../src/data/destinations';
-import { MOCK_ADVISORIES } from '../../src/data/mock-advisories';
-import type { MockAdvisory } from '../../src/data/mock-advisories';
 import TravelWallpaper from '../../src/components/TravelWallpaper';
-import StatusLozenge from '../../src/components/StatusLozenge';
-import SectionHeading from '../../src/components/SectionHeading';
+import AlertTripCard from '../../src/components/AlertTripCard';
+import EmptyState from '../../src/components/EmptyState';
+import AlertsListHeader from '../../src/components/AlertsListHeader';
+import type { DemoTrip } from '../../src/services/demo-trips';
+import { useDemoTrips } from '../../src/hooks/useDemoTrips';
+
+function cardSeparator() {
+  return <View style={styles.cardGap} />;
+}
 
 export default function Alerts() {
+  const { state: screenState, refreshing, refresh } = useDemoTrips();
+
+  const tripsToReview = useMemo(
+    () =>
+      screenState.kind === 'ready'
+        ? screenState.response.trips.filter((trip) => trip.status !== 'safe')
+        : [],
+    [screenState],
+  );
+  const alertCount = tripsToReview.filter(
+    (trip) => trip.status === 'alert',
+  ).length;
+  const cautionCount = tripsToReview.filter(
+    (trip) => trip.status === 'caution',
+  ).length;
+  const openAlert = useCallback((tripId: string) => {
+    router.push({ pathname: '/alert-detail', params: { tripId } });
+  }, []);
+  const renderTrip = useCallback(
+    ({ item }: { item: DemoTrip }) => (
+      <AlertTripCard trip={item} onPress={openAlert} />
+    ),
+    [openAlert],
+  );
+  const tripKey = useCallback((trip: DemoTrip) => trip.trip_id, []);
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <TravelWallpaper />
-      <FlatList
-        testID="alerts-list"
-        data={MOCK_ADVISORIES}
-        keyExtractor={(advisory) => advisory.id}
-        renderItem={({ item }: { item: MockAdvisory }) => {
-          const location =
-            DESTINATIONS.find(
-              (destination) => destination.id === item.locationId,
-            )?.name ?? item.locationId;
-
-          return (
-            <View testID={`alert-card-${item.id}`} style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.hazard}>{item.hazard}</Text>
-                <StatusLozenge
-                  safety={item.advisoryClass === 1 ? 'watch' : 'alert'}
-                />
-              </View>
-              <Text style={styles.location}>{location}</Text>
-              <Text style={styles.description}>{item.text}</Text>
-              <Text style={styles.tags}>{item.tags.join(' · ')}</Text>
-            </View>
-          );
-        }}
-        contentContainerStyle={styles.listContent}
-        ItemSeparatorComponent={() => <View style={styles.cardGap} />}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <SectionHeading title="Alerts" />
-            <Text style={styles.disclaimer}>
-              Demo advisories only—not live NDMA or PMD warnings.
+      <TravelWallpaper patternId="alerts-travel-doodles" />
+      {screenState.kind === 'loading' ? (
+        <View testID="alerts-loading" style={styles.state}>
+          <ActivityIndicator color={theme.colors.brand} />
+          <Text style={styles.stateText}>Checking travel updates…</Text>
+        </View>
+      ) : screenState.kind === 'error' ? (
+        <View style={styles.errorState}>
+          <View style={styles.errorHeader}>
+            <Text style={styles.errorEyebrow}>Travel safety</Text>
+            <Text style={styles.errorTitle} accessibilityRole="header">
+              Alerts
             </Text>
           </View>
-        }
-        ListEmptyComponent={
-          <Text style={styles.empty}>No demo advisories right now.</Text>
-        }
-      />
+          <EmptyState
+            testID="alerts-error"
+            icon="cloud-offline-outline"
+            heading="Couldn’t load trip alerts"
+            body={screenState.message}
+            actionLabel="Try again"
+            onPress={() => void refresh()}
+            actionTestID="alerts-retry"
+          />
+        </View>
+      ) : (
+        <FlatList
+          testID="alerts-list"
+          data={tripsToReview}
+          keyExtractor={tripKey}
+          renderItem={renderTrip}
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={cardSeparator}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => void refresh()}
+              tintColor={theme.colors.brand}
+            />
+          }
+          ListHeaderComponent={
+            <AlertsListHeader
+              tripCount={tripsToReview.length}
+              alertCount={alertCount}
+              cautionCount={cautionCount}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              testID="alerts-empty"
+              icon="checkmark-circle-outline"
+              heading="Nothing needs your attention"
+              body="Your trips don’t have any travel updates to review right now."
+            />
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -61,58 +117,38 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: theme.home.screenMargin,
-    paddingTop: theme.spacing.space150,
+    paddingTop: theme.spacing.space200,
     paddingBottom: theme.tabs.contentBottomPadding,
-  },
-  header: {
-    marginBottom: theme.spacing.space150,
-  },
-  disclaimer: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSubtle,
-  },
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.surface,
-    padding: theme.spacing.space200,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.space100,
-  },
-  hazard: {
-    ...theme.typography.heading,
-    color: theme.colors.text,
-    flexShrink: 1,
-  },
-  location: {
-    ...theme.typography.secondary,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space050,
-  },
-  description: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.text,
-    marginTop: theme.spacing.space150,
-  },
-  tags: {
-    ...theme.typography.caption,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space100,
-    textTransform: 'capitalize',
   },
   cardGap: {
     height: theme.spacing.space150,
   },
-  empty: {
+  errorHeader: {
+    marginBottom: theme.spacing.space200,
+  },
+  errorEyebrow: {
+    ...theme.typography.label,
+    color: theme.colors.brand,
+  },
+  errorTitle: {
+    ...theme.typography.display,
+    color: theme.colors.text,
+    marginTop: theme.spacing.space050,
+  },
+  state: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.space150,
+    padding: theme.home.screenMargin,
+  },
+  stateText: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSubtle,
+  },
+  errorState: {
+    flex: 1,
+    paddingHorizontal: theme.home.screenMargin,
+    paddingTop: theme.spacing.space200,
   },
 });

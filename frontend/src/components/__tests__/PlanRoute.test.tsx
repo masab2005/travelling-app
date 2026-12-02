@@ -75,6 +75,9 @@ function tripStore(
     createTrip: async () => {
       throw new Error('Not used in this test.');
     },
+    updateTrip: async () => {
+      throw new Error('Not used in this test.');
+    },
     retry: async () => {},
   };
 }
@@ -241,9 +244,7 @@ describe('plan safety banner', () => {
     expect(
       getByText('Some of your dates are beyond the advisory window. Check again closer to your trip.'),
     ).toBeTruthy();
-    // The freshness line says the advisories are mock data.
-    expect(getByText(/Mock advisories checked/)).toBeTruthy();
-    expect(getByText(/Demo data, not real NDMA advisories/)).toBeTruthy();
+    expect(getByTestId('safety-banner')).toBeTruthy();
   });
 
   it('shows all stops clear for a trip inside the window', async () => {

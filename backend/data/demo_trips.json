@@ -1,0 +1,94 @@
+{
+  "demo_only": true,
+  "description": "Synthetic saved trips; statuses are recalculated from real saved advisory PDFs.",
+  "trips": [
+    {
+      "trip_id": "demo-trip-hunza-skardu",
+      "traveler_id": "demo",
+      "owner_id": "demo",
+      "trip_name": "Hunza and Skardu trip",
+      "destination_ids": [
+        "hunza",
+        "skardu"
+      ],
+      "start_date": "2022-07-27",
+      "end_date": "2022-07-29",
+      "pdf_filename": "3iyC2tAw2TEctS2IMPJw.pdf",
+      "created_at": "2022-07-19T00:00:00+00:00",
+      "hotel_band": "budget",
+      "answers": {
+        "city": "Islamabad",
+        "startDate": "2022-07-27",
+        "endDate": "2022-07-29",
+        "places": [
+          "hunza",
+          "skardu"
+        ],
+        "interests": [
+          "nature"
+        ],
+        "budgetPkr": 60000,
+        "travelers": 2,
+        "priority": "interests"
+      }
+    },
+    {
+      "trip_id": "demo-trip-swat-chitral",
+      "traveler_id": "demo-user-02",
+      "owner_id": "demo",
+      "trip_name": "Swat and Chitral getaway",
+      "destination_ids": [
+        "swat",
+        "chitral"
+      ],
+      "start_date": "2022-07-20",
+      "end_date": "2022-07-23",
+      "pdf_filename": "3iyC2tAw2TEctS2IMPJw.pdf",
+      "created_at": "2022-07-19T00:00:00+00:00",
+      "hotel_band": "mid",
+      "answers": {
+        "city": "Islamabad",
+        "startDate": "2022-07-20",
+        "endDate": "2022-07-23",
+        "places": [
+          "swat",
+          "chitral"
+        ],
+        "interests": [
+          "nature"
+        ],
+        "budgetPkr": 60000,
+        "travelers": 2,
+        "priority": "interests"
+      }
+    },
+    {
+      "trip_id": "demo-trip-naran",
+      "traveler_id": "demo-user-03",
+      "owner_id": "demo",
+      "trip_name": "Naran autumn visit",
+      "destination_ids": [
+        "naran"
+      ],
+      "start_date": "2026-11-24",
+      "end_date": "2026-11-24",
+      "pdf_filename": "6b05154028e8a.pdf",
+      "created_at": "2026-11-24T00:00:00+00:00",
+      "hotel_band": "mid",
+      "answers": {
+        "city": "Islamabad",
+        "startDate": "2026-11-24",
+        "endDate": "2026-11-24",
+        "places": [
+          "naran"
+        ],
+        "interests": [
+          "nature"
+        ],
+        "budgetPkr": 60000,
+        "travelers": 1,
+        "priority": "interests"
+      }
+    }
+  ]
+}

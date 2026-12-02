@@ -5,8 +5,8 @@ import type { HotelBand } from '../data/hotels';
 // safety of the trip for those dates. Safety is never colour alone:
 // every trip card pairs the dot with the word, per DESIGN.md. The
 // three levels come from the planner rules spec: Safe means no Class 2
-// advisory covers the trip dates, Watch means a Class 1 advisory
-// applies, Alert means a Class 2 advisory covers the trip.
+// advisory covers the trip dates, Caution means a Class 1 advisory
+// applies, and Red alert means a Class 2 advisory covers the trip.
 export type TripSafety = 'safe' | 'watch' | 'alert' | 'nodata';
 
 // The photo shown on the trip card, keyed by destination: the Hunza

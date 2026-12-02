@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import fitz
+
 
 ROOT = Path(__file__).resolve().parent
 
@@ -60,6 +62,35 @@ def report(filename):
 
 
 class NdmaPipelineTests(unittest.TestCase):
+    def test_rainfall_statistics_are_dropped_but_forecasts_are_kept(self):
+        advisory_text = (
+            "Dated: 24 November 2026\n"
+            "Subject: Rainfall Review\n"
+            "1. Forecast\n"
+            "b. Rainfall Departure by Region. Table 1 sets out the absolute and "
+            "percentage area averaged departure of rainfall from normal for each "
+            "month of the assessment period. Negative values indicate below-normal "
+            "rainfall. The modest October surplus in Gilgit-Baltistan does not "
+            "extend to the southern provinces.\n"
+            "c. Rain is expected in Gilgit-Baltistan on 12 December 2026.\n"
+            "d. Landslides may block roads in Gilgit-Baltistan during the period."
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            pdf_path = Path(directory) / "rainfall_review.pdf"
+            document = fitz.open()
+            page = document.new_page()
+            page.insert_textbox(fitz.Rect(40, 40, 560, 760), advisory_text)
+            document.save(pdf_path)
+            document.close()
+
+            segments, _ = extractor.process_single_pdf(str(pdf_path))
+
+        self.assertEqual(len(segments), 2)
+        segment_texts = [segment["segment_text"] for segment in segments]
+        self.assertTrue(all("Rainfall Departure by Region" not in text for text in segment_texts))
+        self.assertTrue(any("Rain is expected" in text for text in segment_texts))
+        self.assertTrue(any("Landslides may block roads" in text for text in segment_texts))
+
     def test_new_pdf_is_saved_and_incrementally_appended(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)

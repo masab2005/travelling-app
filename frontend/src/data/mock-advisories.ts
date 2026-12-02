@@ -18,7 +18,7 @@ export const ADVISORY_WINDOW_DAYS = 14;
 export type MockAdvisory = {
   id: string;
   locationId: DestinationId;
-  // Class 1 is a yellow Watch, Class 2 a red High alert, per the
+  // Class 1 is yellow Caution, Class 2 is a red alert, per the
   // flows document and the classifier guide.
   advisoryClass: 1 | 2;
   hazard: string;

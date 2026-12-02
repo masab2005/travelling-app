@@ -35,15 +35,15 @@ const SAFETY_REASON: Record<
 > = {
   safe: {
     reason: 'No advisories cover these dates.',
-    source: 'Checked against demo advisories.',
+    source: null,
   },
   watch: {
     reason: '',
-    source: 'Source: Demo advisory (mock data)',
+    source: 'Travel advisory',
   },
   alert: {
     reason: '',
-    source: 'Source: Demo advisory (mock data)',
+    source: 'Travel advisory',
   },
   nodata: {
     reason: 'No advisory data yet for these dates.',

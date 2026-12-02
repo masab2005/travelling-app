@@ -64,12 +64,12 @@ describe('stop detail', () => {
     // The lozenge holds an icon glyph as well as the word, so
     // the word is asserted as text, not as the whole content.
     expect(getByTestId('stop-detail-safety')).toBeTruthy();
-    expect(getByText('Watch')).toBeTruthy();
-    // The yellow advisory sentence and the mock source line.
+    expect(getByText('Caution')).toBeTruthy();
+    // The yellow advisory sentence and its source label.
     expect(
       getByText('Heavy rain expected near Naran. Your plan is still fine.'),
     ).toBeTruthy();
-    expect(getByText('Source: Demo advisory (mock data)')).toBeTruthy();
+    expect(getByText('Travel advisory')).toBeTruthy();
     expect(getByTestId('stop-detail-planb')).toBeTruthy();
     expect(getByText('Plan B ready')).toBeTruthy();
     // Activities matching nature and relaxation.

@@ -10,12 +10,22 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
+import { DESTINATIONS } from '../data/destinations';
 import type { HotelBand } from '../data/hotels';
 import type { TripSetupAnswers } from '../types/trip-setup';
 import { formatCostRange } from '../utils/itinerary';
-import { toIsoDate, tripDays } from '../utils/date';
+import {
+  formatDateRange,
+  formatShortDate,
+  toIsoDate,
+  tripDays,
+} from '../utils/date';
 import { bannerSummary } from '../utils/safety';
 import { buildTripPlanOptions } from '../utils/plan-options';
+import type {
+  RepairChange,
+  RepairDateShift,
+} from '../utils/repair-trip';
 import EmptyState from './EmptyState';
 import PrimaryButton from './PrimaryButton';
 import ShadowCard from './ShadowCard';
@@ -26,13 +36,20 @@ type TripPlanOptionsProps = {
   answers: TripSetupAnswers;
   onBack: () => void;
   onApprove: (hotelBand: HotelBand) => Promise<void>;
+  mode?: 'setup' | 'repair';
+  repairChanges?: RepairChange[];
+  repairDateShift?: RepairDateShift | null;
 };
 
 export default function TripPlanOptions({
   answers,
   onBack,
   onApprove,
+  mode = 'setup',
+  repairChanges = [],
+  repairDateShift = null,
 }: TripPlanOptionsProps) {
+  const isRepair = mode === 'repair';
   const todayIso = useMemo(() => toIsoDate(new Date()), []);
   const options = useMemo(
     () =>
@@ -55,9 +72,13 @@ export default function TripPlanOptions({
     try {
       await onApprove(selectedBand);
     } catch (error) {
-      console.error('Failed to approve the trip plan.', error);
+      console.error('Failed to save the trip plan.', error);
       setSaving(false);
-      setErrorMessage('We couldn’t save this plan. Please try again.');
+      setErrorMessage(
+        isRepair
+          ? 'We couldn’t update your trip. Please try again.'
+          : 'We couldn’t save this plan. Please try again.',
+      );
     }
   };
 
@@ -86,7 +107,9 @@ export default function TripPlanOptions({
         <Pressable
           testID="plan-options-back"
           accessibilityRole="button"
-          accessibilityLabel="Back to trip setup"
+          accessibilityLabel={
+            isRepair ? 'Back to trip alert' : 'Back to trip setup'
+          }
           disabled={saving}
           onPress={onBack}
           style={styles.backButton}
@@ -104,14 +127,59 @@ export default function TripPlanOptions({
             testID="plan-options-title"
             style={styles.title}
           >
-            Choose your trip plan
+            {isRepair ? 'Choose your updated trip' : 'Choose your trip plan'}
           </Text>
           <Text style={styles.subtitle}>
-            The recommended choice follows your priority. Destinations and
-            dates stay the same; hotel tier and estimated cost vary. Open an
-            option to review the itinerary and suggestions.
+            {isRepair
+              ? repairDateShift === null
+                ? 'We’ve suggested new stops for places affected by the travel notice. Choose the stay style and cost that suit you.'
+                : 'The travel notice covers your current dates, so we suggest moving your trip. Choose the stay style and cost that suit you.'
+              : 'The recommended choice follows your priority. Destinations and dates stay the same; stay style and estimated cost vary. Open an option to review the itinerary and suggestions.'}
           </Text>
         </View>
+
+        {isRepair && repairDateShift !== null ? (
+          <View testID="repair-date-change" style={styles.repairChanges}>
+            <Text style={styles.detailHeading}>Suggested date change</Text>
+            <Text style={styles.repairDestination}>
+              {`Current dates: ${formatDateRange(repairDateShift.fromStartDate, repairDateShift.fromEndDate)}`}
+            </Text>
+            <Text style={styles.repairDestination}>
+              {`Suggested dates: ${formatDateRange(repairDateShift.toStartDate, repairDateShift.toEndDate)}`}
+            </Text>
+            <Text style={styles.detailText}>
+              {`These dates start after the travel notice ends on ${formatShortDate(repairDateShift.advisoryEndDate)}. The notice does not cover the suggested dates, and conditions can change, so check official updates before travelling.`}
+            </Text>
+          </View>
+        ) : null}
+
+        {isRepair && repairDateShift === null ? (
+          <View testID="repair-route-changes" style={styles.repairChanges}>
+            <Text style={styles.detailHeading}>Suggested route changes</Text>
+            {repairChanges.map(({ from, to }) => (
+              <View key={from} style={styles.repairChange}>
+                <Text style={styles.repairDestination}>
+                  {DESTINATIONS.find((destination) => destination.id === from)
+                    ?.name ?? from}
+                </Text>
+                <Ionicons
+                  name="arrow-forward"
+                  size={18}
+                  color={theme.colors.brand}
+                />
+                <Text style={styles.repairDestination}>
+                  {DESTINATIONS.find((destination) => destination.id === to)
+                    ?.name ?? to}
+                </Text>
+              </View>
+            ))}
+            <Text style={styles.detailText}>
+              These suggested stops had no matching warning in the saved
+              travel notice for your dates. Conditions can change, so check
+              official updates before you leave.
+            </Text>
+          </View>
+        ) : null}
 
         <View style={styles.options}>
           {options.map((option, index) => {
@@ -186,14 +254,13 @@ export default function TripPlanOptions({
                     testID={`plan-option-details-${option.band}`}
                     style={styles.details}
                   >
-                    <View style={styles.safetySummary}>
-                      <Text style={styles.detailHeading}>Safety overview</Text>
-                      <Text style={styles.safetyTitle}>{summary.title}</Text>
-                      <Text style={styles.detailText}>{summary.body}</Text>
-                      <Text style={styles.mockNote}>
-                        Demo advisory data only; it is not a live safety feed.
-                      </Text>
-                    </View>
+                    {isRepair ? null : (
+                      <View style={styles.safetySummary}>
+                        <Text style={styles.detailHeading}>Safety overview</Text>
+                        <Text style={styles.safetyTitle}>{summary.title}</Text>
+                        <Text style={styles.detailText}>{summary.body}</Text>
+                      </View>
+                    )}
 
                     <Text style={styles.detailHeading}>Your itinerary</Text>
                     {option.plan.stops.map((stop) => (
@@ -209,7 +276,9 @@ export default function TripPlanOptions({
                               {`${stop.days} ${stop.days === 1 ? 'day' : 'days'} · ${stop.nights} ${stop.nights === 1 ? 'night' : 'nights'}`}
                             </Text>
                           </View>
-                          <StatusLozenge safety={stop.safety} />
+                          {isRepair ? null : (
+                            <StatusLozenge safety={stop.safety} />
+                          )}
                         </View>
                         <View style={styles.hotelLine}>
                           <Ionicons
@@ -236,7 +305,7 @@ export default function TripPlanOptions({
                             ? 'Drive time not listed'
                             : `${stop.driveHours} hr drive · ${stop.driveKm} km from ${stop.driveFrom ?? 'previous stop'}`}
                         </Text>
-                        {stop.advisoryText !== null ? (
+                        {!isRepair && stop.advisoryText !== null ? (
                           <Text style={styles.advisory}>{stop.advisoryText}</Text>
                         ) : null}
                         {stop.activities.length > 0 ? (
@@ -297,12 +366,14 @@ export default function TripPlanOptions({
         {saving ? (
           <View style={styles.saving}>
             <ActivityIndicator color={theme.colors.brand} />
-            <Text style={styles.savingText}>Saving your approved plan…</Text>
+            <Text style={styles.savingText}>
+              {isRepair ? 'Saving your updated trip…' : 'Saving your plan…'}
+            </Text>
           </View>
         ) : null}
         <PrimaryButton
           testID="plan-options-approve"
-          label="Approve and save plan"
+          label={isRepair ? 'Save updated trip' : 'Approve and save plan'}
           icon="checkmark"
           disabled={selectedBand === null || saving}
           onPress={() => void handleApprove()}
@@ -432,6 +503,23 @@ const styles = StyleSheet.create({
     padding: theme.spacing.space150,
     gap: theme.spacing.space050,
   },
+  repairChanges: {
+    backgroundColor: theme.colors.information.background,
+    borderRadius: theme.radius.control,
+    padding: theme.spacing.space150,
+    gap: theme.spacing.space100,
+  },
+  repairChange: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.space100,
+  },
+  repairDestination: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.text,
+    fontWeight: '600',
+    flexShrink: 1,
+  },
   detailHeading: {
     ...theme.typography.label,
     color: theme.colors.text,
@@ -444,10 +532,6 @@ const styles = StyleSheet.create({
   detailText: {
     ...theme.typography.secondary,
     color: theme.colors.textSubtle,
-  },
-  mockNote: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
   },
   stop: {
     borderTopWidth: 1,
