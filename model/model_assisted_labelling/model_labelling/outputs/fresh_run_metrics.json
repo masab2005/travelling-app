@@ -1,0 +1,130 @@
+{
+  "input_file": "fyp_labelling_v1-2.csv",
+  "rows": 5060,
+  "human_sourced_rows": 1997,
+  "human_source_class_counts": {
+    "1": 986,
+    "2": 1011
+  },
+  "old_model_rows_cleared_for_fresh_prediction": 3063,
+  "old_model_label_class_counts_not_used_as_targets": {
+    "1": 3062,
+    "2": 1
+  },
+  "development_rows_after_purge": 1355,
+  "development_class_counts": {
+    "1": 690,
+    "2": 665
+  },
+  "locked_test_rows": 392,
+  "locked_test_class_counts": {
+    "1": 188,
+    "2": 204
+  },
+  "source_overlap_rows_purged_from_development": 250,
+  "development_oof_at_0_5": {
+    "confusion_matrix_true_rows_predicted_columns_order_1_2": [
+      [
+        630,
+        60
+      ],
+      [
+        56,
+        609
+      ]
+    ],
+    "class2_precision": 0.9103139013452914,
+    "class2_recall": 0.9157894736842105,
+    "class2_f1": 0.9130434782608695,
+    "macro_f1": 0.9143705763397371,
+    "balanced_accuracy": 0.9144164759725399,
+    "class2_pr_auc": 0.970961032400484,
+    "brier_class2": 0.0653240595216062
+  },
+  "thresholds_selected": {
+    "class2": {
+      "threshold": 0.7376169191507784,
+      "accepted_n": 561,
+      "precision_oof": 0.9500891265597148,
+      "recall_of_class_oof": 0.8015037593984963
+    },
+    "class1": {
+      "threshold": 0.643,
+      "accepted_n": 621,
+      "precision_oof": 0.9500805152979066,
+      "recall_of_class_oof": 0.855072463768116
+    },
+    "minimum_oof_precision_target": 0.95,
+    "minimum_oof_support": 40,
+    "selected_using": "development-only nested group-aware out-of-fold predictions"
+  },
+  "locked_human_test_at_0_5": {
+    "confusion_matrix_true_rows_predicted_columns_order_1_2": [
+      [
+        173,
+        15
+      ],
+      [
+        8,
+        196
+      ]
+    ],
+    "class2_precision": 0.9289099526066351,
+    "class2_recall": 0.9607843137254902,
+    "class2_f1": 0.944578313253012,
+    "macro_f1": 0.9411238449733894,
+    "balanced_accuracy": 0.9404985398414685,
+    "class2_pr_auc": 0.9870382174484471,
+    "brier_class2": 0.05138325742497065,
+    "frozen_threshold_auto_accept": {
+      "class1_threshold": {
+        "threshold": 0.643,
+        "accepted_n": 621,
+        "precision_oof": 0.9500805152979066,
+        "recall_of_class_oof": 0.855072463768116
+      },
+      "class2_threshold": {
+        "threshold": 0.7376169191507784,
+        "accepted_n": 561,
+        "precision_oof": 0.9500891265597148,
+        "recall_of_class_oof": 0.8015037593984963
+      },
+      "accepted_n": 336,
+      "coverage": 0.8571428571428571,
+      "accepted_accuracy": 0.9791666666666666,
+      "class1_accepted_n": 163,
+      "class1_precision": 0.9815950920245399,
+      "class2_accepted_n": 173,
+      "class2_precision": 0.976878612716763
+    },
+    "wilson_95_intervals": {
+      "class2_precision": [
+        0.8860333000461003,
+        0.9564484117870982
+      ],
+      "class2_recall": [
+        0.9245384603346445,
+        0.9799971461161769
+      ]
+    }
+  },
+  "new_predictions_for_prior_model_rows": 3063,
+  "new_model_confident_proposals": 3046,
+  "confident_proposals_by_class": {
+    "1": 3045,
+    "2": 1
+  },
+  "low_confidence_rows_recommended_for_human_review": 17,
+  "low_confidence_by_predicted_class": {
+    "1": 15,
+    "2": 2
+  },
+  "blind_audit_sample_rows_prepared_not_human_labelled": 200,
+  "blind_audit_sample_class_counts": {
+    "1": 199,
+    "2": 1
+  },
+  "model_version": "fresh-tfidf-word-char-logreg-sigmoid-v2",
+  "human_labels_reused_from_updated_csv_only": true,
+  "old_model_labels_used_for_training": false
+}

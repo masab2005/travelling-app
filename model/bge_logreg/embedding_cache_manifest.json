@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "model_id": "BAAI/bge-base-en-v1.5",
+  "model_revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+  "raw_text_as_is": true,
+  "instruction_prefix": null,
+  "pooling": "Sentence-Transformers model configuration",
+  "l2_normalized": true,
+  "embedding_dimension": 768,
+  "dtype": "float32",
+  "segment_count": 5060,
+  "text_and_id_sha256": "3ecfcafce68ee5307f90da2a52fe4539a909dc931dc93aad862fa21ffc876a4a",
+  "batch_size": 32,
+  "embedding_batch_order": "ascending text length, then canonical_segment_id",
+  "device": "cpu",
+  "torch_cpu_threads": 8,
+  "sentence_transformers_version": "5.4.1",
+  "torch_version": "2.9.1+cpu",
+  "numpy_version": "2.5.3"
+}

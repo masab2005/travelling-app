@@ -1,0 +1,1 @@
+{"repos": [{"repoId": "answerdotai/ModernBERT-base", "repoType": "model", "commitHash": "8949b909ec900327062f0ebf497f51aef5e6f0c8", "filePaths": ["config.json", "tokenizer_config.json", "model.safetensors", "tokenizer.json", "special_tokens_map.json"]}]}

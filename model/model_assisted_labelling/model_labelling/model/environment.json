@@ -1,0 +1,13 @@
+{
+  "python_version": "3.13.18",
+  "pandas": "2.2.3",
+  "numpy": "2.3.5",
+  "scikit_learn": "1.6.1",
+  "model_version": "fresh-tfidf-word-char-logreg-sigmoid-v2",
+  "seeds": {
+    "holdout": 15,
+    "outer_cv": 2026,
+    "final_calibration": 3301,
+    "audit": 20261204
+  }
+}

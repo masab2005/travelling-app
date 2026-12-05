@@ -1,0 +1,82 @@
+[
+  {
+    "path": "README.md",
+    "size_bytes": 1507
+  },
+  {
+    "path": "audit/fresh_blind_audit_key_do_not_show_to_reviewer.csv",
+    "size_bytes": 23721
+  },
+  {
+    "path": "audit/fresh_blind_audit_worksheet.csv",
+    "size_bytes": 46862
+  },
+  {
+    "path": "code/build_package.py",
+    "size_bytes": 3931
+  },
+  {
+    "path": "code/create_report_docx.py",
+    "size_bytes": 4632
+  },
+  {
+    "path": "code/run_updated_pipeline.py",
+    "size_bytes": 20116
+  },
+  {
+    "path": "inputs/annotator_guide.md",
+    "size_bytes": 5987
+  },
+  {
+    "path": "inputs/fyp_labelling_v1-2.csv",
+    "size_bytes": 1735715
+  },
+  {
+    "path": "model/environment.json",
+    "size_bytes": 275
+  },
+  {
+    "path": "model/fresh_calibrated_model.joblib",
+    "size_bytes": 5276544
+  },
+  {
+    "path": "outputs/development_oof_predictions.csv",
+    "size_bytes": 96451
+  },
+  {
+    "path": "outputs/fresh_human_review_worksheet.csv",
+    "size_bytes": 3511
+  },
+  {
+    "path": "outputs/fresh_model_predictions_for_old_pseudo_rows.csv",
+    "size_bytes": 1468649
+  },
+  {
+    "path": "outputs/fresh_run_metrics.json",
+    "size_bytes": 3506
+  },
+  {
+    "path": "outputs/human_split_manifest.csv",
+    "size_bytes": 38354
+  },
+  {
+    "path": "outputs/locked_human_test_predictions.csv",
+    "size_bytes": 27841
+  },
+  {
+    "path": "outputs/updated_dataset_fresh_model_status.csv",
+    "size_bytes": 2393151
+  },
+  {
+    "path": "reports/model_assisted_labelling_report.docx",
+    "size_bytes": 41447
+  },
+  {
+    "path": "reports/model_assisted_labelling_report.md",
+    "size_bytes": 8161
+  },
+  {
+    "path": "reports/model_labelling_plan.md",
+    "size_bytes": 6255
+  }
+]
