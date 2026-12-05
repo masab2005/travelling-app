@@ -14,6 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 
 SITE_URL = "https://ndma.gov.pk/advisories"
@@ -95,6 +96,50 @@ def download_pdf(url: str) -> tuple[bytes, str]:
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def write_latest_predictions(
+    results_path: Path,
+    extracted: dict[str, Any],
+    predictions: list[dict[str, Any]],
+) -> None:
+    segments = extracted.get("segments", [])
+    if len(segments) != len(predictions):
+        raise ValueError(
+            f"Received {len(predictions)} predictions for {len(segments)} segments."
+        )
+
+    for segment, prediction in zip(segments, predictions):
+        segment.update(
+            predicted_label=prediction["label"],
+            class2_probability=prediction["class2_probability"],
+            uncertain=prediction["uncertain"],
+        )
+        if "rule_screened" in prediction or "matched_pattern" in prediction:
+            if "rule_screened" not in prediction or "matched_pattern" not in prediction:
+                raise ValueError("Prediction contains incomplete rule-screen metadata.")
+            if prediction["rule_screened"]:
+                matched_pattern = prediction["matched_pattern"]
+                if not isinstance(matched_pattern, str) or not matched_pattern:
+                    raise ValueError(
+                        "A rule-screened prediction must name its matched pattern."
+                    )
+                segment["rule_screened"] = True
+                segment["matched_pattern"] = matched_pattern
+
+    output = {
+        "pdf_report": extracted.get("pdf_report", {}),
+        "model": "severity_classifier/severity_model.joblib",
+        "segments": segments,
+    }
+    temporary_results = results_path.with_suffix(".json.part")
+    try:
+        with temporary_results.open("w", encoding="utf-8") as results_file:
+            json.dump(output, results_file, ensure_ascii=False, indent=2)
+        os.replace(temporary_results, results_path)
+    finally:
+        if temporary_results.exists():
+            temporary_results.unlink()
 
 
 def find_existing_copy(project_dir: Path, digest: str) -> Path | None:
@@ -272,21 +317,7 @@ def main() -> int:
 
         segments = extracted.get("segments", [])
         predictions = predict([segment["segment_text"] for segment in segments])
-        for segment, prediction in zip(segments, predictions):
-            segment.update(
-                predicted_label=prediction["label"],
-                class2_probability=prediction["class2_probability"],
-                uncertain=prediction["uncertain"],
-            )
-        output = {
-            "pdf_report": extracted.get("pdf_report", {}),
-            "model": "severity_classifier/severity_model.joblib",
-            "segments": segments,
-        }
-        temporary_results = results_path.with_suffix(".json.part")
-        with temporary_results.open("w", encoding="utf-8") as results_file:
-            json.dump(output, results_file, ensure_ascii=False, indent=2)
-        os.replace(temporary_results, results_path)
+        write_latest_predictions(results_path, extracted, predictions)
         mark_processing(project_dir, digest, pdf_path.name, "processed")
         print(f"Successfully classified {len(segments)} segments.")
         print(f"Results overwritten: {results_path.name}")

@@ -1,0 +1,41 @@
+pair_id,sentence,expected_label,predicted_label,class2_probability,rule_screened,matched_pattern,correct
+1,The Karakoram Highway is blocked by a landslide near Gilgit.,2,2,0.998779723495,false,,true
+1,"The Karakoram Highway near Gilgit is clear, no landslide has been reported on it.",1,1,0.0175193830537,false,,true
+2,Avalanche debris has covered the road above Astore and traffic cannot pass.,2,2,0.9500103039,false,,true
+2,Avalanche debris has been removed from the road above Astore and traffic is passing.,1,1,0.0670074336841,false,,true
+3,The river in Neelum Valley has flooded the road at several points.,2,2,0.984361441174,false,,true
+3,The river in Neelum Valley is flowing within its banks and the road is unaffected.,1,1,0.0283274550877,false,,true
+4,Black ice on the Murree Expressway can cause vehicles to skid tonight.,2,2,0.98473593772,false,,true
+4,There is no black ice on the Murree Expressway and driving conditions are normal tonight.,1,1,0.00263344404717,false,,true
+5,Heavy rain has triggered rockfalls on the Gilgit-Skardu Road.,2,2,0.996647659714,false,,true
+5,Heavy rain has not triggered any rockfall on the Gilgit-Skardu Road.,1,1,0.157893520305,false,,true
+6,The Babusar Pass will remain closed because of deep snow.,2,2,0.933069122185,false,,true
+6,"The Babusar Pass is open to traffic, the deep snow has been cleared from it.",1,1,0,true,has been cleared,true
+7,Flash floods may wash away a section of the road in Dir.,2,2,0.991187564891,false,,true
+7,Flash floods are not forecast in Dir and no road damage is expected.,1,1,0.18427652654,false,,true
+8,Slippery conditions are likely on the road to Kalam after snowfall.,2,2,0.732945557686,false,,true
+8,Slippery conditions are not expected on the road to Kalam as the snowfall has stopped.,1,1,0,true,not expected,true
+9,A mudslide has closed the only road into Hunza from the south.,2,2,0.942266473068,false,,true
+9,"No mudslide has closed the road into Hunza, traffic is entering normally.",1,1,0.00688620517039,false,,true
+10,Glacial lake water could flood the road below the glacier in Skardu.,2,2,0.994387188952,false,,true
+10,The glacial lake in Skardu is stable and poses no flood threat to the road below it.,1,1,0.0942378475827,false,,true
+11,Dense fog has reduced visibility on the road to Mansehra to a few metres.,2,1,0.0879219097309,false,,false
+11,Visibility on the road to Mansehra is clear and no fog has been reported.,1,1,0.000252384293251,false,,true
+12,The bridge on the road to Chitral has been closed after flood damage.,2,2,0.999223976789,false,,true
+12,"The bridge on the road to Chitral is open, it suffered no flood damage.",1,1,0.017016333696,false,,true
+13,Snowfall tonight is likely to cut off the road to Galliyat.,2,2,0.838733387681,false,,true
+13,Snowfall tonight is light and the road to Galliyat is expected to stay open.,1,1,0.0506502197711,false,,true
+14,Falling rocks are a danger to vehicles on the road to Skardu.,2,2,0.977864705734,false,,true
+14,"Falling rocks are not a danger on the road to Skardu today, the slopes are stable.",1,1,0.0217640240852,false,,true
+15,The road beside the river in Swat is under water after heavy rain.,2,1,0.239346024903,false,,false
+15,"The road beside the river in Swat is dry, the river has not risen after the rain.",1,1,0.00390257454139,false,,true
+16,Authorities expect the Naran road to close this evening because of snowfall.,2,2,0.924520794504,false,,true
+16,"Authorities do not expect the Naran road to close this evening, snowfall will be light.",1,1,0.0190222346186,false,,true
+17,Landslides are possible on the road to Neelum Valley during the rain spell.,2,2,0.948341202315,false,,true
+17,The rain spell brings no landslide threat to the road to Neelum Valley.,1,1,0.00398135587847,false,,true
+18,Vehicles are stranded because snow has blocked the Lowari approach road.,2,2,0.962385290454,false,,true
+18,"No vehicles are stranded on the Lowari approach road, snow has not blocked it.",1,1,0.0108423429477,false,,true
+19,The swollen stream has cut the link road to Kaghan.,2,2,0.986503463872,false,,true
+19,The stream near Kaghan is at its normal level and the link road is intact.,1,1,0.00852890862762,false,,true
+20,Roads in upper Swat may become impassable if the snowfall continues.,2,2,0.953895243975,false,,true
+20,"Roads in upper Swat will remain passable, the snowfall is ending.",1,1,0.0507731736238,false,,true
