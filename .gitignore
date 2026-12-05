@@ -1,0 +1,64 @@
+# Python bytecode and local tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# JavaScript, Expo, and build outputs
+node_modules/
+.expo/
+dist/
+build/
+coverage/
+web-build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS metadata and temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.part
+
+# NDMA runtime downloads and generated local state/results
+/model/AdvisoryPDFs/
+/model/.ndma_processing.json
+/model/latest_predictions.json
+/model/latest_segments.json
+/model/all_segments.csv
+/model/run_report.csv
+/model/labeling_canonical.csv
+
+# Recomputable embeddings and non-production model artifacts
+/model/bge_logreg/bge_base_en_v1_5_embeddings.npz
+/model/severity_classifier/bge_severity_model.candidate.joblib
+/model/severity_classifier/legacy/
+
+# Private audit key
+/model/model_assisted_labelling/model_labelling/audit/fresh_blind_audit_key_do_not_show_to_reviewer.csv
