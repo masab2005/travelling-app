@@ -47,7 +47,6 @@ Desktop.ini
 *.part
 
 # NDMA runtime downloads and generated local state/results
-/model/AdvisoryPDFs/
 /model/.ndma_processing.json
 /model/latest_predictions.json
 /model/latest_segments.json
