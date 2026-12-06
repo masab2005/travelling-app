@@ -1,17 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { theme } from '../theme';
+import {
+  BUDGET_MAX_PKR,
+  BUDGET_MIN_PKR,
+} from '../types/trip-setup';
 import { formatPkr, perDayPkr } from '../utils/budget';
-import BudgetSlider from './BudgetSlider';
 import TravelersCounter from './TravelersCounter';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
-// Setup step 5: "Budget and group". A slider for the total
-// budget in PKR and a +/- counter for travellers. The per-day
-// line under the slider divides the total by the trip days from
-// step 2 and updates live as the slider moves; it is hidden
-// when the dates are missing, because the length cannot be
-// worked out then. Both fields have defaults from the start
-// (PKR 60,000 and 1 traveller), so this step always has an
-// answer and Next is enabled on it from the start.
+// Setup step 5: the trip budget is entered directly in PKR and
+// traveller count is adjusted with the centered +/- control.
 type BudgetStepProps = {
   budgetPkr: number;
   travelers: number;
@@ -29,14 +29,63 @@ export default function BudgetStep({
   onBudgetChange,
   onTravelersChange,
 }: BudgetStepProps) {
+  const [draftBudget, setDraftBudget] = useState(String(budgetPkr));
+  const [budgetFocused, setBudgetFocused] = useState(false);
   const perDay = perDayPkr(budgetPkr, startDate, endDate);
+
+
+  const handleBudgetChange = (text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, 6);
+    setDraftBudget(digits);
+    if (digits.length === 0) return;
+
+    const parsed = Number(digits);
+    if (parsed >= BUDGET_MIN_PKR && parsed <= BUDGET_MAX_PKR) {
+      onBudgetChange(parsed);
+    }
+  };
+
+  const commitBudget = () => {
+    if (draftBudget.length === 0) {
+      setDraftBudget(String(budgetPkr));
+      setBudgetFocused(false);
+      return;
+    }
+    const normalized = Math.min(
+      BUDGET_MAX_PKR,
+      Math.max(BUDGET_MIN_PKR, Number(draftBudget)),
+    );
+    onBudgetChange(normalized);
+    setDraftBudget(String(normalized));
+    setBudgetFocused(false);
+  };
 
   return (
     <View>
       <View style={styles.totalBlock}>
+        <GlassLayer />
         <Text style={styles.totalLabel}>Total budget</Text>
-        <Text testID="budget-total" style={styles.total}>
-          {`PKR ${formatPkr(budgetPkr)}`}
+        <View style={styles.inputRow}>
+          <Text style={styles.currency}>PKR</Text>
+          <TextInput
+            testID="budget-input"
+            accessibilityLabel="Total trip budget in Pakistani rupees"
+            accessibilityHint={`Enter an amount from ${formatPkr(BUDGET_MIN_PKR)} to ${formatPkr(BUDGET_MAX_PKR)} rupees`}
+            style={styles.input}
+            value={
+              budgetFocused ? draftBudget : formatPkr(Number(draftBudget))
+            }
+            onChangeText={handleBudgetChange}
+            onFocus={() => setBudgetFocused(true)}
+            onBlur={commitBudget}
+            keyboardType="number-pad"
+            returnKeyType="done"
+            selectTextOnFocus
+            maxLength={6}
+          />
+        </View>
+        <Text style={styles.rangeHint}>
+          Enter PKR {formatPkr(BUDGET_MIN_PKR)}–{formatPkr(BUDGET_MAX_PKR)}
         </Text>
         {perDay !== null ? (
           <Text testID="budget-per-day" style={styles.perDay}>
@@ -44,7 +93,6 @@ export default function BudgetStep({
           </Text>
         ) : null}
       </View>
-      <BudgetSlider value={budgetPkr} onValueChange={onBudgetChange} />
       <Text style={styles.label}>Travelers</Text>
       <TravelersCounter
         travelers={travelers}
@@ -55,13 +103,15 @@ export default function BudgetStep({
 }
 
 const styles = StyleSheet.create({
-  // The total sits on a white card with a soft shadow: the number is
-  // the largest thing on the step, so it needs the calmest surface.
   totalBlock: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     padding: theme.spacing.space300,
     marginBottom: theme.spacing.space200,
+    alignItems: 'center',
     shadowColor: theme.elevation.card.color,
     shadowOpacity: theme.elevation.card.opacity,
     shadowRadius: theme.elevation.card.radius,
@@ -72,23 +122,47 @@ const styles = StyleSheet.create({
     ...theme.typography.label,
     color: theme.colors.textMuted,
     marginBottom: theme.spacing.space100,
+    textAlign: 'center',
   },
-  total: {
+  inputRow: {
+    width: '100%',
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.space100,
+  },
+  currency: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
+    fontFamily: 'Poppins-SemiBold',
+  },
+  input: {
     ...theme.typography.metricLarge,
     color: theme.colors.text,
+    minWidth: 0,
+    width: 220,
+    textAlign: 'center',
+    paddingVertical: 0,
+  },
+  rangeHint: {
+    ...theme.typography.caption,
+    color: theme.colors.textMuted,
+    marginTop: theme.spacing.space050,
+    textAlign: 'center',
   },
   perDay: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSubtle,
     marginTop: theme.spacing.space100,
+    textAlign: 'center',
   },
-  // A visible label above the control, per the TextField recipe:
-  // a control is never labelled by its placeholder alone.
   label: {
     ...theme.typography.caption,
     fontWeight: '600',
     color: theme.colors.textSubtle,
     marginTop: theme.spacing.space300,
     marginBottom: theme.spacing.space150,
+    textAlign: 'center',
   },
 });

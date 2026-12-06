@@ -147,10 +147,14 @@ class StatusMappingTests(unittest.TestCase):
 
         self.assertEqual(response["source"]["mode"], "demo_replay")
         self.assertIn("NOT LIVE", response["source"]["banner"])
+        self.assertEqual(len(response["trips"]), 2)
         statuses = {trip["trip_id"]: trip["status"] for trip in response["trips"]}
         self.assertEqual(statuses["demo-trip-hunza-skardu"], "alert")
         self.assertEqual(statuses["demo-trip-swat-chitral"], "caution")
-        self.assertEqual(statuses["demo-trip-naran"], "safe")
+        self.assertEqual(
+            {trip["trip_id"] for trip in response["trips"]},
+            {"demo-trip-hunza-skardu", "demo-trip-swat-chitral"},
+        )
         hunza_trip = next(
             trip for trip in response["trips"]
             if trip["trip_id"] == "demo-trip-hunza-skardu"

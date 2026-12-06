@@ -13,6 +13,7 @@ import {
 import LoginForm from '../LoginForm';
 import SignupForm from '../SignupForm';
 import { AuthProvider } from '../../store/AuthContext';
+import { theme } from '../../theme';
 
 // In this testing-library version fireEvent is async: every call must
 // be awaited, or the state update it triggers has not flushed yet
@@ -82,18 +83,16 @@ describe('SignupForm', () => {
     expect(getByTestId('signup-card')).toBeTruthy();
   });
 
-  it('straddles the button over the card bottom edge, with narrower fields', async () => {
+  it('keeps the liquid action inside the glass panel and centers the narrower fields', async () => {
     const { getByTestId } = await renderForm();
-    // The button is 56 tall and overlaps the edge by half its height:
-    // a negative top margin of 28, so 28pt sits in the card and 28pt
-    // out on the photo, as in the reference. It is 60% of the card
-    // width, not edge to edge.
     const button = getByTestId('create-account-button');
+    const card = getByTestId('signup-card');
     const buttonStyle = StyleSheet.flatten(button.props.style);
-    expect(buttonStyle.marginTop).toBe(-28);
-    expect(buttonStyle.width).toBe('60%');
-    // The fields are 80% of the card width, centred, as in the
-    // reference. The field's parent is the box that carries the width.
+    expect(buttonStyle.marginTop).toBe(theme.spacing.space100);
+    expect(buttonStyle.width).toBe(theme.auth.fieldWidth);
+    expect(buttonStyle.alignSelf).toBe('center');
+    expect(button.parent?.parent).toBe(card);
+
     const nameField = getByTestId('name-field');
     const nameBox = nameField.parent;
     expect(nameBox).not.toBeNull();
@@ -144,18 +143,15 @@ describe('SignupForm', () => {
     ).toBeTruthy();
   });
 
-  it('shows the spinner and calls onSignedUp for valid details', async () => {
-    const { getByTestId, onSignedUp } = await renderForm();
+  it('replaces the success panel with the centered logo transition and opens Home', async () => {
+    const { getByTestId, queryByTestId, onSignedUp } = await renderForm();
     await fillValidForm(getByTestId);
     await fireEvent.press(getByTestId('create-account-button'));
-    expect(getByTestId('auth-spinner')).toBeTruthy();
-    // The creating state keeps the photo behind the card, with the
-    // spinner inside the card instead of on the photo.
+    expect(getByTestId('signup-success-transition')).toBeTruthy();
+    expect(getByTestId('signup-logo')).toBeTruthy();
     expect(getByTestId('signup-background')).toBeTruthy();
-    expect(getByTestId('signup-card')).toBeTruthy();
-    // Async advance, not the sync one: the spinner's ring animation
-    // schedules frames while timers run, and only the async advance
-    // lets the act queue drain between them.
+    expect(queryByTestId('signup-card')).toBeNull();
+    expect(queryByTestId('auth-spinner')).toBeNull();
     await act(async () => {
       await jest.advanceTimersByTimeAsync(1000);
     });

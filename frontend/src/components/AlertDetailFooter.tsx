@@ -3,6 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { DemoTrip } from '../services/demo-trips';
 import PrimaryButton from './PrimaryButton';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 type AlertDetailFooterProps = {
   trip: DemoTrip;
@@ -16,6 +18,7 @@ export default function AlertDetailFooter({
   return (
     <View style={styles.container}>
       <View style={styles.sourceCard}>
+        <GlassLayer />
         <Ionicons
           name="document-text-outline"
           size={19}
@@ -23,15 +26,10 @@ export default function AlertDetailFooter({
         />
         <View style={styles.sourceCopy}>
           <Text style={styles.sourceTitle}>Travel notice</Text>
-          {trip.advisory_issue_date !== null ? (
-            <Text style={styles.sourceValue}>
-              Published {trip.advisory_issue_date}
-            </Text>
-          ) : (
-            <Text style={styles.sourceValue}>
-              Based on a saved travel notice
-            </Text>
-          )}
+          <Text style={styles.sourceValue}>
+            {trip.advisory_issue_date ? `Issued ${trip.advisory_issue_date}` : 'Historical sample notice'}
+            {trip.pdf_filename ? ` · ${trip.pdf_filename}` : ''}
+          </Text>
         </View>
       </View>
 
@@ -66,7 +64,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: theme.spacing.space150,
     borderRadius: theme.radius.control,
-    backgroundColor: theme.colors.muted,
+    borderWidth: 1,
+    borderColor: GLASS_RIM,
+    backgroundColor: GLASS_SURFACE,
+    overflow: 'hidden',
     padding: theme.spacing.space200,
   },
   sourceCopy: {

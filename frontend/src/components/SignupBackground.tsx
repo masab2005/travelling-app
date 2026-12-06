@@ -3,16 +3,10 @@ import { Image, StyleSheet, View } from 'react-native';
 import { theme } from '../theme';
 import TravelWallpaper from './TravelWallpaper';
 
-// The signup screen's photo backdrop: Lake Saiful Muluk near Naran,
-// with a dark scrim over it. The scrim is the modal blanket token at
-// 0.7: stronger than the 0.45 used before, because the reference
-// design darkens its photo this far and the white tile in the title
-// area needs the darker sky to read against. The scenery stays
-// visible above and below the card. The photo is decorative, so it is
-// hidden from assistive tech. No text ever sits on the photo itself
-// except the white link below the card, as in the reference:
-// everything readable lives in the opaque white card, so contrast is
-// the same token pairs as the plain screen.
+// Lake Saiful Muluk near Naran, with a moderate dark wash for the
+// translucent glass form and its light text. The scenery remains visible
+// through the panel and around it; the image is decorative and hidden
+// from assistive technology.
 // ImageBackground is deprecated in this React Native version, so this
 // is a View with an absolutely positioned Image instead, which is the
 // replacement the deprecation message itself points to.

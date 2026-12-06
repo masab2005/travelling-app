@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { RepairPriority } from '../types/trip-setup';
 import { repairPriorityLabel } from '../utils/trip-setup';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 // Setup step 6: "What matters most if something goes wrong?"
 // Three big cards, one pick only. The cards carry the label
@@ -57,6 +59,7 @@ export default function RepairPriorityStep({
                 pressed ? styles.cardPressed : null,
               ]}
             >
+              {!selected ? <GlassLayer /> : null}
               <Text
                 style={[styles.cardLabel, selected ? styles.cardLabelSelected : null]}
               >
@@ -96,8 +99,11 @@ const styles = StyleSheet.create({
     minHeight: 72,
     paddingHorizontal: theme.spacing.space200,
     paddingVertical: theme.spacing.space200,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     shadowColor: theme.elevation.card.color,
     shadowOpacity: theme.elevation.card.opacity,
     shadowRadius: theme.elevation.card.radius,
@@ -107,7 +113,7 @@ const styles = StyleSheet.create({
   // The picked card takes the solid brand fill, the same treatment as
   // a picked interest chip, so "picked" looks the same in the flow.
   cardSelected: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -120,7 +126,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardLabelSelected: {
-    color: theme.colors.textInverse,
+    color: theme.colors.textOnBrand,
   },
   check: {
     width: 24,

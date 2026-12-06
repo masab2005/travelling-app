@@ -2,11 +2,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { DestinationAssessment } from '../services/demo-trips';
-import {
-  destinationName,
-  tripSafetyForStatus,
-} from '../utils/advisory-presentation';
-import StatusLozenge from './StatusLozenge';
+import { destinationName } from '../utils/advisory-presentation';
+import PredictionLozenge from './PredictionLozenge';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 type AlertDestinationCardProps = {
   destinationId: string;
@@ -27,6 +26,7 @@ export default function AlertDestinationCard({
           : styles.cautionCard,
       ]}
     >
+      <GlassLayer />
       <View style={styles.header}>
         <View style={styles.titleGroup}>
           <Ionicons
@@ -44,7 +44,7 @@ export default function AlertDestinationCard({
           />
           <Text style={styles.name}>{destinationName(destinationId)}</Text>
         </View>
-        <StatusLozenge safety={tripSafetyForStatus(assessment.status)} />
+        <PredictionLozenge label={assessment.status === 'alert' ? 2 : 1} />
       </View>
       <Text style={styles.reason}>
         {assessment.status === 'alert'
@@ -56,8 +56,11 @@ export default function AlertDestinationCard({
           key={evidence.segment_id ?? `${destinationId}-${index}`}
           style={styles.evidence}
         >
-          <Text style={styles.evidenceLabel}>From the travel notice</Text>
+          <Text style={styles.evidenceLabel}>Historical notice excerpt</Text>
           <Text style={styles.evidenceText}>{evidence.text}</Text>
+          <Text style={styles.modelLabel}>
+            Model screening · {evidence.predicted_label === 2 ? 'Alert (Class 2)' : 'Caution (Class 1)'}
+          </Text>
           {evidence.hazard_date_range !== null ? (
             <Text style={styles.evidenceDate}>
               Expected dates: {evidence.hazard_date_range}
@@ -65,8 +68,7 @@ export default function AlertDestinationCard({
           ) : null}
           {evidence.uncertain ? (
             <Text style={styles.uncertainNote}>
-              The notice is unclear about what to expect. Check official
-              updates before you travel.
+              The model classification is uncertain. This historical demo result is not a live warning; check the latest official notice before you travel.
             </Text>
           ) : null}
         </View>
@@ -77,8 +79,11 @@ export default function AlertDestinationCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
     borderRadius: theme.radius.surface,
+    borderWidth: 1,
+    borderColor: GLASS_RIM,
+    overflow: 'hidden',
     padding: theme.spacing.space200,
     gap: theme.spacing.space150,
     shadowColor: theme.elevation.card.color,
@@ -133,6 +138,11 @@ const styles = StyleSheet.create({
   evidenceLabel: {
     ...theme.typography.label,
     color: theme.colors.textSubtle,
+  },
+  modelLabel: {
+    ...theme.typography.caption,
+    color: theme.colors.textSubtle,
+    fontFamily: 'Poppins-Medium',
   },
   evidenceText: {
     ...theme.typography.bodySmall,

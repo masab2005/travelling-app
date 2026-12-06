@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,30 +16,20 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../store/AuthContext';
 import { theme } from '../theme';
+import LiquidButton from './LiquidButton';
 import type { SignupErrors } from '../utils/auth';
 import { validateSignup } from '../utils/auth';
 import AuthLogo from './AuthLogo';
-import AuthSpinner from './AuthSpinner';
+import AuthGlassPanel from './AuthGlassPanel';
 import EmailField from './EmailField';
 import NameField from './NameField';
 import PasswordField from './PasswordField';
 import SignupBackground from './SignupBackground';
 
-// The signup screen, restyled to the reference card the user shared:
-// the blue PinPeak mark in a white rounded tile over the darkened
-// Saif-ul-Malook photo, the form in one large rounded white card, and
-// the pill button straddling the card's bottom edge, half in and half
-// out, as in the reference. The fields are 80% of the card width,
-// centred. The heading is caps with letter spacing, as in the
-// reference; that is a deliberate deviation from DESIGN.md's
-// sentence-case rule. The button stays brand blue, never the
-// reference amber: amber is our warning colour, and an amber primary
-// button would read as an alert. The all-white logo is no longer used
-// here. Behaviour and copy are unchanged: a new account is added to
-// the shared list and can log in during the same session; it lives in
-// memory only, since there is no backend yet. No em dashes, no quotes.
-const SPINNER_DELAY = 900;
-
+// A new account is added to the shared account store and signed in as
+// before. Its confirmation is a short, card-free brand transition: the
+// same logo enlarges into the center, then fades away as Home opens. Motion
+// respects the OS reduced-motion preference.
 type SignupFormProps = {
   onSignedUp: (userId: string) => void;
   onBackToLogin: () => void;
@@ -52,17 +45,70 @@ export default function SignupForm({
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<SignupErrors>({});
   const [creating, setCreating] = useState(false);
+  const [createdUserId, setCreatedUserId] = useState<string | null>(null);
+  const [logoOpacity] = useState(() => new Animated.Value(0));
+  const [logoScale] = useState(() => new Animated.Value(0.62));
+  const [haloOpacity] = useState(() => new Animated.Value(0));
+  const [haloScale] = useState(() => new Animated.Value(0.72));
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onSignedUpRef = useRef(onSignedUp);
 
   useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
+    onSignedUpRef.current = onSignedUp;
+  }, [onSignedUp]);
+
+  useEffect(() => {
+    if (!creating || createdUserId === null) return;
+    let cancelled = false;
+    let animation: Animated.CompositeAnimation | null = null;
+
+    const startTransition = (reducedMotion: boolean) => {
+      if (cancelled) return;
+      if (reducedMotion) {
+        logoOpacity.setValue(1);
+        logoScale.setValue(1);
+        haloOpacity.setValue(0.55);
+        haloScale.setValue(1);
+        animation = Animated.sequence([
+          Animated.delay(120),
+          Animated.parallel([
+            Animated.timing(logoOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
+            Animated.timing(logoScale, { toValue: 1.24, duration: 180, useNativeDriver: true }),
+            Animated.timing(haloOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
+          ]),
+        ]);
+      } else {
+        animation = Animated.sequence([
+          Animated.parallel([
+            Animated.timing(logoOpacity, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+            Animated.timing(logoScale, { toValue: 1.28, duration: 690, easing: Easing.out(Easing.back(1.15)), useNativeDriver: true }),
+            Animated.timing(haloOpacity, { toValue: 0.65, duration: 380, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+            Animated.timing(haloScale, { toValue: 1, duration: 620, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+          ]),
+          Animated.delay(170),
+          Animated.parallel([
+            Animated.timing(logoOpacity, { toValue: 0, duration: 280, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+            Animated.timing(logoScale, { toValue: 1.62, duration: 280, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+            Animated.timing(haloOpacity, { toValue: 0, duration: 240, useNativeDriver: true }),
+          ]),
+        ]);
       }
+
+      animation.start(({ finished }) => {
+        if (finished && !cancelled) onSignedUpRef.current(createdUserId);
+      });
     };
-  }, []);
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(startTransition)
+      .catch(() => startTransition(false));
+
+    return () => {
+      cancelled = true;
+      animation?.stop();
+    };
+  }, [creating, createdUserId, haloOpacity, haloScale, logoOpacity, logoScale]);
 
   const submit = () => {
     if (!accounts.ok || creating) {
@@ -74,11 +120,9 @@ export default function SignupForm({
       return;
     }
     setErrors({});
-    setCreating(true);
     const user = addAccount(name, email, password);
-    timerRef.current = setTimeout(() => {
-      onSignedUp(user.id);
-    }, SPINNER_DELAY);
+    setCreatedUserId(user.id);
+    setCreating(true);
   };
 
   // Editing a field clears that field's error, so a fixed field never
@@ -104,13 +148,13 @@ export default function SignupForm({
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
             <AuthLogo testID="signup-logo" />
-            <View testID="signup-card" style={styles.card}>
+            <AuthGlassPanel testID="signup-card">
               <Text style={styles.heading}>CREATE ACCOUNT</Text>
               <Text style={styles.body}>
                 The account list could not be loaded. Close the app and try
                 again.
               </Text>
-            </View>
+            </AuthGlassPanel>
           </View>
         </SafeAreaView>
       </SignupBackground>
@@ -121,13 +165,27 @@ export default function SignupForm({
     return (
       <SignupBackground>
         <SafeAreaView style={styles.container}>
-          <View style={styles.centered}>
-            <AuthLogo testID="signup-logo" />
-            <View testID="signup-card" style={styles.card}>
-              <View style={styles.spinner}>
-                <AuthSpinner />
-              </View>
-            </View>
+          <View testID="signup-success-transition" style={styles.successScene}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.successHalo,
+                { opacity: haloOpacity, transform: [{ scale: haloScale }] },
+              ]}
+            />
+            <Animated.Image
+              testID="signup-logo"
+              source={require('../../assets/images/logo-mark.png')}
+              style={[
+                styles.successLogo,
+                { opacity: logoOpacity, transform: [{ scale: logoScale }] },
+              ]}
+              accessibilityRole="image"
+              accessibilityLabel="SafeSafar logo. Account created; opening Home."
+            />
+            <Text accessibilityLiveRegion="polite" style={styles.successCaption}>
+              Account created · Taking you home
+            </Text>
           </View>
         </SafeAreaView>
       </SignupBackground>
@@ -146,7 +204,7 @@ export default function SignupForm({
             keyboardShouldPersistTaps="handled"
           >
             <AuthLogo testID="signup-logo" />
-            <View testID="signup-card" style={styles.card}>
+            <AuthGlassPanel testID="signup-card">
               <Text style={styles.heading}>CREATE ACCOUNT</Text>
 
               <NameField
@@ -197,22 +255,21 @@ export default function SignupForm({
                   {errors.password}
                 </Text>
               ) : null}
-            </View>
-
-            {/* The button straddles the card's bottom edge, half in
-            and half out, as in the reference. It sits outside the
-            card with a negative top margin of half its height, so no
-            rounded corner can clip it, and the overlap stays exactly
-            28pt whatever the card's height is: an error line only
-            grows the card, it never moves the button. */}
-            <Pressable
-              testID="create-account-button"
-              accessibilityRole="button"
-              onPress={submit}
-              style={styles.button}
-            >
-              <Text style={styles.buttonText}>Create account</Text>
-            </Pressable>
+              <LiquidButton
+                testID="create-account-button"
+                label="Create account"
+                onPress={submit}
+                variant="dark"
+                size="lg"
+                backgroundColor="rgba(255, 255, 255, 0.075)"
+                textColor="#F6F5F2"
+                activeTextColor="#171717"
+                borderColor="rgba(255, 255, 255, 0.42)"
+                focusColor="#F6F5F2"
+                fillColor="#F6F5F2"
+                style={styles.liquidButton}
+              />
+            </AuthGlassPanel>
 
             <View style={styles.belowCard}>
               <Text style={styles.belowCardText}>
@@ -251,24 +308,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: theme.spacing.space200,
   },
-  // The reference card: very large radius and roomy padding. The
-  // radius is the reference value, not a DESIGN.md token; the card
-  // stays solid white, never frosted glass, so every field stays
-  // readable at a glance on a busy photo.
-  card: {
-    width: '100%',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.surface,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
-    padding: theme.auth.cardPadding,
-  },
-  spinner: {
+  successScene: {
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: theme.spacing.space200,
+    justifyContent: 'center',
+    padding: theme.spacing.space200,
+  },
+  successHalo: {
+    position: 'absolute',
+    width: 174,
+    height: 174,
+    borderRadius: 87,
+    borderWidth: 1.5,
+    borderColor: theme.colors.brand,
+    shadowColor: theme.colors.brand,
+    shadowOpacity: 0.28,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  successLogo: { width: 112, height: 112 },
+  successCaption: {
+    ...theme.typography.label,
+    color: theme.colors.textInverse,
+    marginTop: theme.spacing.space400,
+    textAlign: 'center',
   },
   // Small bold letter-spaced caps, as in the reference. Deliberate
   // deviation from DESIGN.md's sentence-case rule.
@@ -276,50 +339,34 @@ const styles = StyleSheet.create({
     fontSize: theme.auth.headingFontSize,
     fontWeight: '700',
     letterSpacing: theme.auth.headingLetterSpacing,
-    lineHeight: theme.typography.secondary.lineHeight,
-    color: theme.colors.text,
+    lineHeight: 24,
+    color: theme.colors.textInverse,
     textAlign: 'center',
-    marginTop: theme.spacing.space100,
+    marginTop: theme.spacing.space050,
     marginBottom: theme.spacing.space300,
   },
   // Each error line lines up with its field: 80% of the card width,
   // centred, so its left edge meets the fields' left edge.
   error: {
     ...theme.typography.secondary,
-    color: theme.colors.danger.text,
+    color: '#FFD0C8',
     width: theme.auth.fieldWidth,
     alignSelf: 'center',
     marginTop: theme.spacing.space100,
     marginBottom: theme.spacing.space200,
   },
-  // Pill button in brand blue, 60% of the card width, as in the
-  // reference. Brand blue, never the reference amber: amber is the
-  // warning role in DESIGN.md. The negative top margin pulls it up
-  // over the card's bottom edge by half its height, so it straddles
-  // the edge: 28pt in the card, 28pt out on the photo.
-  button: {
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.full,
-    width: theme.auth.buttonWidth,
-    minHeight: theme.auth.buttonHeight,
+  liquidButton: {
+    width: theme.auth.fieldWidth,
+    minHeight: 54,
     alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.space150,
-    marginTop: -theme.auth.buttonOverlap,
+    paddingHorizontal: theme.spacing.space200,
+    marginTop: theme.spacing.space100,
   },
-  buttonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
-  },
-  // The link below the card, white on the photo, as in the reference.
-  // The top margin clears the button's lower half, then leaves a
-  // 24pt gap; see theme.auth.belowCardMarginTop.
   belowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: theme.auth.belowCardMarginTop,
+    marginTop: theme.spacing.space200,
     minHeight: 48,
   },
   belowCardText: {
@@ -333,7 +380,7 @@ const styles = StyleSheet.create({
   },
   body: {
     ...theme.typography.body,
-    color: theme.colors.text,
+    color: theme.colors.textInverse,
     textAlign: 'center',
   },
 });

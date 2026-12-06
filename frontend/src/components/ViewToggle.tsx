@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space050,
   },
   optionSelected: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     shadowColor: theme.elevation.brand.color,
     shadowOpacity: theme.elevation.brand.opacity,
     shadowRadius: theme.elevation.brand.radius,
@@ -92,6 +92,6 @@ const styles = StyleSheet.create({
     color: theme.colors.textSubtle,
   },
   labelSelected: {
-    color: theme.colors.textInverse,
+    color: theme.colors.textOnBrand,
   },
 });

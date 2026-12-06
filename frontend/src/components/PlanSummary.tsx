@@ -19,6 +19,8 @@ import {
 import type { TripSetupAnswers } from '../types/trip-setup';
 import { DESTINATION_PHOTOS } from './destinationPhotos';
 import PlanSummaryRow from './PlanSummaryRow';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 type PlanSummaryProps = {
   answers: TripSetupAnswers;
@@ -68,6 +70,7 @@ export default function PlanSummary({ answers }: PlanSummaryProps) {
       </View>
 
       <View style={styles.costStrip}>
+        <GlassLayer />
         <View style={styles.costTopRow}>
           <Text style={styles.costLabel}>Total budget</Text>
           {days !== null ? (
@@ -92,6 +95,7 @@ export default function PlanSummary({ answers }: PlanSummaryProps) {
       </View>
 
       <View style={styles.card}>
+        <GlassLayer />
         {answers.startDate !== null && answers.endDate !== null ? (
           <PlanSummaryRow
             icon="calendar-outline"
@@ -184,8 +188,11 @@ const styles = StyleSheet.create({
   // and even the default budget wrapped to two lines. Stacked,
   // the number gets the full width.
   costStrip: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     padding: theme.spacing.space300,
     marginTop: theme.spacing.space200,
     gap: theme.spacing.space050,
@@ -214,8 +221,11 @@ const styles = StyleSheet.create({
     color: theme.colors.textSubtle,
   },
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     paddingHorizontal: theme.home.screenMargin,
     paddingVertical: theme.spacing.space050,
     marginTop: theme.spacing.space200,

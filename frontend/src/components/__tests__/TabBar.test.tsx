@@ -114,23 +114,29 @@ describe('TabBar', () => {
     expect(navigateToTab).not.toHaveBeenCalled();
   });
 
-  it('shows the disc once the bar has measured its width', async () => {
-    const { getByTestId, queryByTestId } = await renderBar(0);
-    expect(queryByTestId('tab-disc')).toBeNull();
-    await fireEvent(getByTestId('tab-bar-pill'), 'layout', {
-      nativeEvent: { layout: { width: 360, height: 72, x: 0, y: 0 } },
+  it('uses a floating rounded glass dock with a warm active icon pill', async () => {
+    const { getByTestId } = await renderBar(0);
+    expect(getByTestId('tab-bar')).toHaveStyle({ backgroundColor: 'transparent' });
+    expect(getByTestId('tab-bar-pill')).toHaveStyle({
+      backgroundColor: theme.tabs.barBackground,
+      borderRadius: 999,
+      minHeight: 62,
     });
-    expect(getByTestId('tab-disc')).toBeTruthy();
+    expect(getByTestId('tab-bar-glass-blur', { includeHiddenElements: true })).toBeTruthy();
+    expect(getByTestId('tab-active-icon-wrap')).toHaveStyle({
+      backgroundColor: theme.tabs.selectedBackground,
+    });
   });
 
-  it('uses a critically damped disc spring, so the disc settles without vibrating', () => {
-    // Damping ratio = damping / (2 * sqrt(stiffness * mass)), mass 1
-    // (the Reanimated default). At 0.9 or above the disc cannot
-    // oscillate back and forth past its target; at 1.1 or below it
-    // still settles quickly instead of creeping to a stop.
-    const { damping, stiffness } = theme.tabs.discSpring;
-    const ratio = damping / (2 * Math.sqrt(stiffness));
-    expect(ratio).toBeGreaterThanOrEqual(0.9);
-    expect(ratio).toBeLessThanOrEqual(1.1);
+  it('uses the solid Font Awesome route glyph for My trips', async () => {
+    const { getByTestId } = await renderBar(0);
+    expect(getByTestId('my-trips-route-icon').props.accessibilityLabel).toBe('Font Awesome solid route icon');
+  });
+
+  it('wraps each tab glyph in a full-turn animated icon layer', async () => {
+    const { getByTestId } = await renderBar(0);
+    const animatedIcon = getByTestId('tab-icon-motion-home');
+    expect(animatedIcon.props.style.transform[1].rotateY).toBeDefined();
+    expect(getByTestId('tab-home')).toBeTruthy();
   });
 });

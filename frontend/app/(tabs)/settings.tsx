@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reloadAppAsync } from 'expo';
 import {
+  Appearance,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,11 +18,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/store/AuthContext';
-import { theme } from '../../src/theme';
+import { THEME_MODE_STORAGE_KEY, theme } from '../../src/theme';
 import type { RepairPriority } from '../../src/types/trip-setup';
 import SectionHeading from '../../src/components/SectionHeading';
 import PrimaryButton from '../../src/components/PrimaryButton';
-import TravelWallpaper from '../../src/components/TravelWallpaper';
+import LiquidButton from '../../src/components/LiquidButton';
+import BrandHeader from '../../src/components/BrandHeader';
+import { GLASS_RIM, GLASS_SURFACE } from '../../src/theme/glass';
+import GlassLayer from '../../src/components/GlassLayer';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -49,6 +55,7 @@ export default function Settings() {
   const { currentUser, updateAccount, signOut, deleteAccount } = useAuth();
   const [priority, setPriority] = useState<RepairPriority>('cheap');
   const [safetyAlerts, setSafetyAlerts] = useState(true);
+  const [lightModeEnabled, setLightModeEnabled] = useState(theme.mode === 'light');
   const [editVisible, setEditVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
@@ -107,9 +114,27 @@ export default function Settings() {
     router.replace('/login');
   };
 
+  const changeLightMode = async (enabled: boolean) => {
+    setLightModeEnabled(enabled);
+    const savedMode = enabled ? 'light' : 'system';
+    try {
+      if (Platform.OS === 'web') {
+        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, savedMode);
+        window.location.reload();
+        return;
+      }
+      await AsyncStorage.setItem(THEME_MODE_STORAGE_KEY, savedMode);
+      Appearance.setColorScheme(enabled ? 'light' : 'auto');
+      await reloadAppAsync('Apply SafeSafar appearance preference');
+    } catch {
+      // Keep the control aligned with the active theme if reload fails.
+      setLightModeEnabled(theme.mode === 'light');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <TravelWallpaper />
+      <BrandHeader />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -124,6 +149,7 @@ export default function Settings() {
         <View style={styles.section}>
           <SectionHeading title="Account" />
           <View style={styles.card}>
+            <GlassLayer />
             <View style={styles.profileRow}>
               <View style={styles.profileDetails}>
                 <Text style={styles.name}>
@@ -133,17 +159,22 @@ export default function Settings() {
                   {currentUser?.email ?? 'Sign in to manage your account'}
                 </Text>
               </View>
-              <Pressable
+              <LiquidButton
                 testID="settings-edit-account"
-                accessibilityRole="button"
+                label="Edit"
                 accessibilityLabel="Edit account"
-                accessibilityState={{ disabled: currentUser === null }}
+                size="sm"
                 disabled={currentUser === null}
                 onPress={openEdit}
+                backgroundColor={theme.colors.brandSoft}
+                borderColor={theme.colors.brandSoft}
+                textColor={theme.colors.brand}
+                activeTextColor={theme.colors.brand}
+                fillColor={theme.colors.backgroundSelected}
+                labelFontSize={13}
+                labelLineHeight={18}
                 style={styles.editButton}
-              >
-                <Text style={styles.editLabel}>Edit</Text>
-              </Pressable>
+              />
             </View>
             <View style={styles.divider} />
             <Pressable
@@ -165,6 +196,7 @@ export default function Settings() {
         <View style={styles.section}>
           <SectionHeading title="Trip defaults" />
           <View style={styles.card}>
+            <GlassLayer />
             <Text style={styles.cardIntro}>
               Choose what matters most when your plan needs to change.
             </Text>
@@ -205,8 +237,34 @@ export default function Settings() {
         </View>
 
         <View style={styles.section}>
+          <SectionHeading title="Appearance" />
+          <View style={[styles.card, styles.notificationRow]}>
+            <GlassLayer />
+            <View style={styles.notificationCopy}>
+              <Text style={styles.optionTitle}>Light mode</Text>
+              <Text style={styles.optionDescription}>
+                Use the bright white and sand theme.
+              </Text>
+            </View>
+            <Switch
+              testID="light-mode-switch"
+              accessibilityLabel="Light mode"
+              accessibilityHint="Switch SafeSafar to the white theme."
+              value={lightModeEnabled}
+              onValueChange={changeLightMode}
+              trackColor={{
+                false: theme.colors.borderStrong,
+                true: theme.colors.brand,
+              }}
+              thumbColor={theme.colors.surface}
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
           <SectionHeading title="Notifications" />
           <View style={[styles.card, styles.notificationRow]}>
+            <GlassLayer />
             <View style={styles.notificationCopy}>
               <Text style={styles.optionTitle}>Safety alerts</Text>
               <Text style={styles.optionDescription}>
@@ -230,10 +288,11 @@ export default function Settings() {
         <View style={styles.section}>
           <SectionHeading title="About" />
           <View style={styles.card}>
+            <GlassLayer />
             <Text style={styles.aboutText}>
-              Alerts come from official NDMA and PMD advisories. They are
-              guidance, not a guarantee. Always check road conditions before
-              you travel.
+              Demo alerts use historical sample notices and are not live NDMA
+              or PMD warnings. Verify current official advisories and road
+              conditions before travelling.
             </Text>
             <View style={styles.divider} />
             <Text style={styles.aboutMeta}>
@@ -243,19 +302,19 @@ export default function Settings() {
         </View>
 
         <View style={styles.deleteSection}>
-          <Pressable
+          <LiquidButton
             testID="settings-delete-account"
-            accessibilityRole="button"
-            accessibilityState={{ disabled: currentUser === null }}
+            label="Delete my account"
+            variant="destructive"
             disabled={currentUser === null}
             onPress={() => setDeleteVisible(true)}
-            style={({ pressed }) => [
-              styles.deleteButton,
-              pressed ? styles.actionPressed : null,
-            ]}
-          >
-            <Text style={styles.deleteLabel}>Delete my account</Text>
-          </Pressable>
+            backgroundColor={theme.colors.danger.background}
+            borderColor={theme.colors.danger.background}
+            textColor={theme.colors.danger.text}
+            activeTextColor={theme.colors.textInverse}
+            fillColor={theme.colors.danger.backgroundBold}
+            style={styles.deleteButton}
+          />
           <Text style={styles.deleteHint}>
             This permanently removes your account from this app.
           </Text>
@@ -277,6 +336,7 @@ export default function Settings() {
             style={styles.modalCard}
             testID="edit-account-modal"
           >
+            <GlassLayer />
             <Text style={styles.modalTitle}>Edit account</Text>
             <Text style={styles.inputLabel}>Name</Text>
             <TextInput
@@ -313,13 +373,17 @@ export default function Settings() {
               </Text>
             ) : null}
             <View style={styles.modalActions}>
-              <Pressable
-                accessibilityRole="button"
+              <LiquidButton
+                label="Cancel"
+                size="default"
                 onPress={() => setEditVisible(false)}
-                style={styles.cancelButton}
-              >
-                <Text style={styles.cancelLabel}>Cancel</Text>
-              </Pressable>
+                backgroundColor="transparent"
+                borderColor="transparent"
+                textColor={theme.colors.textSubtle}
+                activeTextColor={theme.colors.text}
+                fillColor={theme.colors.mutedStrong}
+                style={{ paddingHorizontal: theme.spacing.space150 }}
+              />
               <View style={styles.saveButton}>
                 <PrimaryButton
                   testID="save-account"
@@ -344,30 +408,39 @@ export default function Settings() {
             style={styles.modalCard}
             testID="delete-account-modal"
           >
+            <GlassLayer />
             <Text style={styles.modalTitle}>Delete your account?</Text>
             <Text style={styles.modalBody}>
               This removes your account from this app and cannot be undone.
             </Text>
             <View style={styles.modalActions}>
-              <Pressable
+              <LiquidButton
                 testID="cancel-delete-account"
-                accessibilityRole="button"
+                label="Cancel"
+                size="default"
                 onPress={() => setDeleteVisible(false)}
-                style={styles.cancelButton}
-              >
-                <Text style={styles.cancelLabel}>Cancel</Text>
-              </Pressable>
-              <Pressable
+                backgroundColor="transparent"
+                borderColor="transparent"
+                textColor={theme.colors.textSubtle}
+                activeTextColor={theme.colors.text}
+                fillColor={theme.colors.mutedStrong}
+                style={{ paddingHorizontal: theme.spacing.space150 }}
+              />
+              <LiquidButton
                 testID="confirm-delete-account"
-                accessibilityRole="button"
+                label="Delete account"
+                variant="destructive"
+                size="sm"
                 onPress={confirmDelete}
-                style={({ pressed }) => [
-                  styles.confirmDeleteButton,
-                  pressed ? styles.actionPressed : null,
-                ]}
-              >
-                <Text style={styles.confirmDeleteLabel}>Delete account</Text>
-              </Pressable>
+                backgroundColor={theme.colors.danger.backgroundBold}
+                borderColor={theme.colors.danger.backgroundBold}
+                textColor={theme.colors.textInverse}
+                activeTextColor={theme.colors.textInverse}
+                fillColor={theme.colors.danger.border}
+                labelFontSize={13}
+                labelLineHeight={18}
+                style={{ minHeight: 48, paddingHorizontal: theme.spacing.space150 }}
+              />
             </View>
           </View>
         </View>
@@ -400,8 +473,11 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.space300,
   },
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     padding: theme.spacing.space200,
     shadowColor: theme.elevation.card.color,
     shadowOpacity: theme.elevation.card.opacity,
@@ -428,7 +504,7 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space050,
   },
   editButton: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: theme.spacing.space150,
     borderRadius: theme.radius.full,
@@ -553,8 +629,11 @@ const styles = StyleSheet.create({
     padding: theme.spacing.space300,
   },
   modalCard: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     padding: theme.spacing.space300,
     shadowColor: theme.elevation.overlay.color,
     shadowOpacity: theme.elevation.overlay.opacity,

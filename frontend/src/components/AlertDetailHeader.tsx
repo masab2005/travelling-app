@@ -5,9 +5,8 @@ import type { DemoTrip } from '../services/demo-trips';
 import {
   destinationName,
   tripDateRange,
-  tripSafetyForStatus,
 } from '../utils/advisory-presentation';
-import StatusLozenge from './StatusLozenge';
+import PredictionLozenge from './PredictionLozenge';
 
 type AlertDetailHeaderProps = {
   trip: DemoTrip;
@@ -33,7 +32,7 @@ export default function AlertDetailHeader({
         <Text style={styles.backText}>Alerts</Text>
       </Pressable>
 
-      <Text style={styles.eyebrow}>Travel update</Text>
+      <Text style={styles.eyebrow}>Historical demo analysis · NOT LIVE</Text>
       <Text style={styles.title} accessibilityRole="header">
         {trip.trip_name}
       </Text>
@@ -64,7 +63,7 @@ export default function AlertDetailHeader({
         ]}
       >
         <View style={styles.statusHeading}>
-          <StatusLozenge safety={tripSafetyForStatus(trip.status)} />
+          <PredictionLozenge label={trip.status === 'alert' ? 2 : 1} />
           <Text style={styles.statusTitle}>
             {trip.status === 'alert'
               ? 'Consider changing this part of your trip'

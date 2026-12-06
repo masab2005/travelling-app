@@ -6,9 +6,9 @@
 // an icon and the words say it.
 //
 // The total and the budget are both per person: the wizard budget
-// is compared as a per-person budget because the slider hint
-// divides the budget by days only, matching the per-person day
-// costs in the dataset.
+// is compared as a per-person budget because the wizard's
+// per-day line divides the budget by days only, matching the
+// per-person day costs in the dataset.
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';

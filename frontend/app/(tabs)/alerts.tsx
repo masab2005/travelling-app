@@ -10,10 +10,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { theme } from '../../src/theme';
-import TravelWallpaper from '../../src/components/TravelWallpaper';
 import AlertTripCard from '../../src/components/AlertTripCard';
 import EmptyState from '../../src/components/EmptyState';
 import AlertsListHeader from '../../src/components/AlertsListHeader';
+import BrandHeader from '../../src/components/BrandHeader';
+import { presentedTripStatus } from '../../src/utils/advisory-presentation';
 import type { DemoTrip } from '../../src/services/demo-trips';
 import { useDemoTrips } from '../../src/hooks/useDemoTrips';
 
@@ -27,15 +28,18 @@ export default function Alerts() {
   const tripsToReview = useMemo(
     () =>
       screenState.kind === 'ready'
-        ? screenState.response.trips.filter((trip) => trip.status !== 'safe')
+        ? screenState.response.trips.filter((trip) => {
+            const status = presentedTripStatus(trip);
+            return status === 'alert' || status === 'caution';
+          })
         : [],
     [screenState],
   );
   const alertCount = tripsToReview.filter(
-    (trip) => trip.status === 'alert',
+    (trip) => presentedTripStatus(trip) === 'alert',
   ).length;
   const cautionCount = tripsToReview.filter(
-    (trip) => trip.status === 'caution',
+    (trip) => presentedTripStatus(trip) === 'caution',
   ).length;
   const openAlert = useCallback((tripId: string) => {
     router.push({ pathname: '/alert-detail', params: { tripId } });
@@ -50,7 +54,7 @@ export default function Alerts() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <TravelWallpaper patternId="alerts-travel-doodles" />
+      <BrandHeader />
       {screenState.kind === 'loading' ? (
         <View testID="alerts-loading" style={styles.state}>
           <ActivityIndicator color={theme.colors.brand} />
@@ -100,8 +104,8 @@ export default function Alerts() {
             <EmptyState
               testID="alerts-empty"
               icon="checkmark-circle-outline"
-              heading="Nothing needs your attention"
-              body="Your trips don’t have any travel updates to review right now."
+              heading="No trips to review"
+              body="No Class 1 or Class 2 prediction with usable evidence is available in this sample. Missing model evidence does not mean conditions are safe; this is historical demo data, not a live check."
             />
           }
         />

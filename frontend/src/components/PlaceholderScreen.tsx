@@ -31,7 +31,7 @@ export default function PlaceholderScreen({
       <TravelWallpaper />
       <View style={styles.content}>
         <View style={styles.disc} accessibilityElementsHidden>
-          <Ionicons name={icon} size={28} color={theme.colors.textInverse} />
+          <Ionicons name={icon} size={28} color={theme.colors.textOnBrand} />
         </View>
         <Text style={styles.heading} accessibilityRole="header">
           {heading}
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.space300,

@@ -8,7 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { theme } from '../../src/theme';
-import TravelWallpaper from '../../src/components/TravelWallpaper';
+import BrandHeader from '../../src/components/BrandHeader';
 import SectionHeading from '../../src/components/SectionHeading';
 import TripCard from '../../src/components/TripCard';
 import EmptyState from '../../src/components/EmptyState';
@@ -20,7 +20,7 @@ export default function MyTrips() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <TravelWallpaper />
+      <BrandHeader />
       {status === 'loading' ? (
         <View testID="my-trips-loading" style={styles.message}>
           <ActivityIndicator color={theme.colors.brand} />

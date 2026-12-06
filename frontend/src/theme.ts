@@ -1,50 +1,58 @@
-// Design tokens for SafeSafar. Components read from here and nowhere
-// else: no hard-coded hex or sizes in components, so a rebrand is one
-// file, not a search through every screen.
-//
-// The system is light and airy: a warm near-white canvas, white cards
-// that lift on soft shadows rather than borders, filled fields instead
-// of outlined ones, pill buttons, and generous space. There are no
-// black or near-black surfaces anywhere in the app. Text is dark, but
-// every painted surface is white, warm grey or brand blue, so the
-// screen stays bright and the colour stays meaningful.
-//
-// The base is DESIGN.md (Atlassian adapted). The departures this app
-// makes on purpose are listed in DESIGN.md under "Airy revamp".
+import { Appearance } from 'react-native';
 
+export const THEME_MODE_STORAGE_KEY = 'safesafar-theme-mode';
+
+function readSavedThemeMode(): string | null {
+  try {
+    return typeof window === 'undefined'
+      ? null
+      : window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+// A saved light preference takes precedence over the OS on web; native
+// startup applies its saved Appearance override before the app is shown.
+const savedThemeMode = readSavedThemeMode();
+const useDarkColors = savedThemeMode === 'light'
+  ? false
+  : Appearance.getColorScheme() === 'dark';
+
+// Warm editorial travel palette, with severity colors kept semantic.
 export const theme = {
   colors: {
     // Pure white page, the same as the reference travel apps. The
     // previous warm canvas read as aged paper; white reads as clean.
-    canvas: '#FFFFFF',
+    canvas: '#F7F4EF',
     surface: '#FFFFFF',
-    // Cool neutral greys: search bars, quiet chips, input wells.
-    // Cool, not warm: a warm grey next to blue looks dingy.
-    muted: '#F4F4F6',
-    mutedStrong: '#EBEBEF',
-    field: '#F4F4F6',
-    surfaceSunken: '#F4F4F6',
+    // Warm sand surfaces for grouped content, quiet chips and fields.
+    muted: '#F1ECE5',
+    mutedStrong: '#E7DED4',
+    field: '#F1ECE5',
+    surfaceSunken: '#F1ECE5',
     // Near-black text, cool. Never pure black.
-    text: '#111114',
-    textSubtle: '#63636E',
-    textMuted: '#7A7A86',
+    text: '#292724',
+    textSubtle: '#6F675F',
+    textMuted: '#8C857D',
     textDisabled: '#B9B9C2',
     textInverse: '#FFFFFF',
+    textOnBrand: '#FFFFFF',
     // Brand. Solid on actions and active states, exactly as the
     // reference uses its accent; tints are only for quiet marking.
-    brand: '#1868DB',
-    brandPressed: '#1257BC',
-    brandSoft: '#EAF2FE',
-    link: '#1868DB',
-    backgroundBrandBold: '#1868DB',
-    backgroundSelected: '#EAF2FE',
-    borderSelected: '#1868DB',
+    brand: '#B85C43',
+    brandPressed: '#984832',
+    brandSoft: '#FFFFFF',
+    link: '#9E4B35',
+    backgroundBrandBold: '#B85C43',
+    backgroundSelected: '#F4E4DC',
+    borderSelected: '#B85C43',
     border: '#EDEDF0',
     hairline: '#EDEDF0',
     borderStrong: '#D8D8DE',
     borderInput: '#E4E4E9',
-    borderFocused: '#1868DB',
-    textSelected: '#1868DB',
+    borderFocused: '#B85C43',
+    textSelected: '#9E4B35',
     // Photo wash only, never a surface.
     blanket: '#0A1018',
     // Semantic roles. Vivid colour means one thing only: safety.
@@ -81,39 +89,58 @@ export const theme = {
       icon: '#357DE8',
       border: '#357DE8',
     },
+    ...(useDarkColors
+      ? {
+          canvas: '#1D1C1A', surface: '#292724', muted: '#34312E', mutedStrong: '#45403B',
+          field: '#34312E', surfaceSunken: '#34312E', text: '#F7F1E9', textSubtle: '#C3BAB0',
+          textMuted: '#A79D92', textDisabled: '#746C63', textOnBrand: '#FFFFFF', brand: '#D17A5F', brandPressed: '#8F422F',
+          brandSoft: '#3A2D28', link: '#E5A08B', backgroundBrandBold: '#A14E38',
+          backgroundSelected: '#3A2D28', borderSelected: '#D17A5F', border: '#48413B',
+          hairline: '#48413B', borderStrong: '#655B52', borderInput: '#655B52',
+          borderFocused: '#D17A5F', textSelected: '#E5A08B', blanket: '#0A0908',
+          danger: { background: '#3B2524', backgroundBold: '#C9372C', text: '#FFB6AB', textBolder: '#FFE0DC', icon: '#FF8176', border: '#E86E63' },
+          warning: { background: '#3A3021', backgroundBold: '#FBC828', text: '#FFCE81', textBolder: '#FFE3B3', textInverse: '#292A2E', icon: '#FFB24B', border: '#E6A13F' },
+          success: { background: '#263321', backgroundBold: '#5B7F24', text: '#B6D68B', textBolder: '#D8EBC0', icon: '#9EC36C', border: '#8FAF5E' },
+          information: { background: '#24313A', backgroundBold: '#357DE8', text: '#A8C9FF', textBolder: '#D5E5FF', icon: '#8FC0FF', border: '#6689A1' },
+        }
+      : {}),
   },
+  mode: useDarkColors ? 'dark' : 'light',
   typography: {
     // The reference apps lead with a large, tight, bold headline and
     // let everything else be small. That contrast is most of what
     // reads as modern; a flat ramp reads as a form.
     display: {
       fontSize: 32,
+      fontFamily: 'Poppins-Bold',
       fontWeight: '700' as const,
       lineHeight: 38,
       letterSpacing: -1,
     },
     question: {
       fontSize: 28,
+      fontFamily: 'Poppins-Bold',
       fontWeight: '700' as const,
       lineHeight: 34,
       letterSpacing: -0.7,
     },
-    sectionTitle: { fontSize: 19, fontWeight: '700' as const, lineHeight: 25 },
-    heading: { fontSize: 17, fontWeight: '600' as const, lineHeight: 23 },
+    sectionTitle: { fontSize: 19, fontFamily: 'Poppins-SemiBold', fontWeight: '700' as const, lineHeight: 25 },
+    heading: { fontSize: 17, fontFamily: 'Poppins-SemiBold', fontWeight: '600' as const, lineHeight: 23 },
     // Body is 17pt: the minimum readable body size on a phone.
-    body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 25 },
-    bodySmall: { fontSize: 15, fontWeight: '400' as const, lineHeight: 21 },
-    secondary: { fontSize: 14, fontWeight: '400' as const, lineHeight: 20 },
+    body: { fontSize: 17, fontFamily: 'Poppins-Regular', fontWeight: '400' as const, lineHeight: 25 },
+    bodySmall: { fontSize: 15, fontFamily: 'Poppins-Regular', fontWeight: '400' as const, lineHeight: 21 },
+    secondary: { fontSize: 14, fontFamily: 'Poppins-Regular', fontWeight: '400' as const, lineHeight: 20 },
     label: {
       fontSize: 13,
+      fontFamily: 'Poppins-SemiBold',
       fontWeight: '600' as const,
       lineHeight: 18,
       letterSpacing: 0,
     },
-    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 16 },
-    buttonLabel: { fontSize: 16, fontWeight: '600' as const, lineHeight: 21 },
-    metric: { fontSize: 26, fontWeight: '700' as const, lineHeight: 30 },
-    metricLarge: { fontSize: 32, fontWeight: '700' as const, lineHeight: 36 },
+    caption: { fontSize: 12, fontFamily: 'Poppins-Regular', fontWeight: '400' as const, lineHeight: 16 },
+    buttonLabel: { fontSize: 16, fontFamily: 'Poppins-SemiBold', fontWeight: '600' as const, lineHeight: 21 },
+    metric: { fontSize: 26, fontFamily: 'Poppins-Bold', fontWeight: '700' as const, lineHeight: 30 },
+    metricLarge: { fontSize: 32, fontFamily: 'Poppins-Bold', fontWeight: '700' as const, lineHeight: 36 },
   },
   spacing: {
     space050: 4,
@@ -155,8 +182,8 @@ export const theme = {
       elevation: 1,
     },
     brand: {
-      color: '#1868DB',
-      opacity: 0.28,
+      color: '#B85C43',
+      opacity: 0.18,
       radius: 18,
       offsetY: 8,
       elevation: 5,
@@ -200,37 +227,30 @@ export const theme = {
     buttonWidth: '60%' as const,
     buttonOverlap: 28,
     belowCardMarginTop: 52,
-    logoMarkSize: 104,
-    headingFontSize: 15,
-    headingLetterSpacing: 2,
+    logoMarkSize: 76,
+    headingFontSize: 17,
+    headingLetterSpacing: 1.5,
   },
-  // The bottom bar, restored at the user's request: the dark floating
-  // pill from the Dribbble "Tab Menu" shot with the raised circular
-  // disc that travels between tabs. It was replaced in the Airy pass
-  // and the user asked for it back by name, so it is the one dark
-  // surface in the app and it is deliberate.
-  //
-  // The disc sinks, travels along the top edge as a blob, and rises
-  // at the new tab, on a critically damped spring: damping 28 over
-  // 2 * sqrt(200) gives a ratio of 0.99, so it settles without the
-  // back-and-forth vibration the user asked to remove. The disc is
-  // brand blue, never the reference lime. The bar's top edge dips in
-  // a cradle under the disc via TabBarBackground's SVG path.
+  // Compact charcoal bottom navigation with a stationary active pill.
   tabs: {
-    barHeight: 72,
-    barMarginHorizontal: 16,
-    barMarginBottom: 16,
-    barBackground: '#0F110C',
-    barRadius: 36,
-    iconSize: 24,
-    iconActiveSize: 28,
-    labelFontSize: 12,
-    iconInactive: '#A8AD95',
-    labelInactive: '#A8AD95',
-    iconActive: '#FFFFFF',
-    labelActive: '#FFFFFF',
-    discSize: 56,
-    discRestOffset: 14,
+    barHeight: 68,
+    barMarginHorizontal: 0,
+    barMarginBottom: 0,
+    // Base tones for the dark glass dock; its frosted/translucent surfaces
+    // are layered in TabBar.tsx so the scenery can show through underneath.
+    barBackground: 'rgba(25, 25, 27, 0.72)',
+    barBorder: 'rgba(255, 255, 255, 0.24)',
+    barRadius: 999,
+    iconSize: 21,
+    iconActiveSize: 21,
+    labelFontSize: 11,
+    iconInactive: '#B0A69B',
+    labelInactive: '#C3BAB0',
+    iconActive: '#D17A5F',
+    labelActive: '#D17A5F',
+    selectedBackground: 'rgba(184, 92, 67, 0.28)',
+    discSize: 48,
+    discRestOffset: 12,
     discSink: 24,
     discSpring: { damping: 28, stiffness: 200 },
     dipHalfWidth: 34,
@@ -243,9 +263,8 @@ export const theme = {
     // bar instead of colliding with it at full contrast.
     scrimHeight: 140,
   },
-  // Home layout values. The reference grammar: a pill search field,
-  // a row of circular quick actions, then horizontally scrolling
-  // photo cards that peek at the next one.
+  // Home layout values: generous mobile gutters and a photo-led
+  // upcoming-trip card.
   home: {
     screenMargin: 20,
     nextTripCardHeight: 200,

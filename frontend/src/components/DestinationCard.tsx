@@ -4,6 +4,8 @@ import { theme } from '../theme';
 import type { Destination } from '../data/destinations';
 import type { DestinationId } from '../types/trip-setup';
 import { DESTINATION_PHOTOS } from './destinationPhotos';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 // One destination card on setup step 3: a photo on top under the
 // standard ink wash, the name and a "From PKR X a day" line under
@@ -40,6 +42,7 @@ export default function DestinationCard({
         pressed ? styles.cardPressed : null,
       ]}
     >
+      <GlassLayer />
       <View style={styles.photoWrap}>
         <Image
           testID={`destination-photo-${destination.id}`}
@@ -63,7 +66,7 @@ export default function DestinationCard({
             <Ionicons
               name="checkmark"
               size={16}
-              color={theme.colors.textInverse}
+              color={theme.colors.textOnBrand}
             />
           </View>
         ) : null}
@@ -79,7 +82,9 @@ export default function DestinationCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
     overflow: 'hidden',
     shadowColor: theme.elevation.card.color,
@@ -124,7 +129,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     alignItems: 'center',
     justifyContent: 'center',
   },

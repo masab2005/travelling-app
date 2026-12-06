@@ -9,6 +9,8 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 // A bottom sheet: the way this app asks for a choice from a list.
 // It slides up over the page on a dimmed backdrop, holds the list in
@@ -72,6 +74,7 @@ export default function BottomSheet({
           style={styles.backdrop}
         />
         <Animated.View style={[styles.sheet, sheetStyle]}>
+          <GlassLayer />
           <SafeAreaView edges={['bottom']}>
             <View
               testID={testID}
@@ -121,9 +124,12 @@ const styles = StyleSheet.create({
   // topmost thing on screen, so it gets the overlay shadow.
   sheet: {
     maxHeight: WINDOW_HEIGHT * theme.wizard.sheetMaxHeightRatio,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderTopColor: GLASS_RIM,
+    borderTopWidth: 1,
     borderTopLeftRadius: theme.radius.surface,
     borderTopRightRadius: theme.radius.surface,
+    overflow: 'hidden',
     shadowColor: theme.elevation.overlay.color,
     shadowOpacity: theme.elevation.overlay.opacity,
     shadowRadius: theme.elevation.overlay.radius,

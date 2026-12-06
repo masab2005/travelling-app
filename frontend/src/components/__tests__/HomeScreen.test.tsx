@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View as MockView } from 'react-native';
+import { StyleSheet, View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -86,12 +86,12 @@ describe('HomeScreen', () => {
 
   it('greets the signed-in user by first name', async () => {
     const { getByTestId } = await renderScreen({ userId: 'masab' });
-    expect(getByTestId('greeting')).toHaveTextContent('Hi Muhammad');
+    expect(getByTestId('greeting')).toHaveTextContent('Assalam-o-Alaikum, Muhammad');
   });
 
-  it('greets a visitor with Hi there before login', async () => {
+  it('greets a visitor in the home workspace before login', async () => {
     const { getByTestId } = await renderScreen();
-    expect(getByTestId('greeting')).toHaveTextContent('Hi there');
+    expect(getByTestId('greeting')).toHaveTextContent('Assalam-o-Alaikum');
   });
 
   it('shows the date line', async () => {
@@ -133,7 +133,7 @@ describe('HomeScreen', () => {
   });
 
   it('shows one current trip and leaves the full list to My trips', async () => {
-    const { getByText, getByTestId, queryByTestId } = await renderScreen({
+    const { getByText, getAllByText, getByTestId, queryByTestId } = await renderScreen({
       userId: 'masab',
     });
     expect(getByTestId('current-trip-heading')).toBeTruthy();
@@ -141,9 +141,9 @@ describe('HomeScreen', () => {
     expect(getByTestId('trip-safety-sample-hunza-skardu')).toBeTruthy();
     expect(getByText('Hunza to Skardu')).toBeTruthy();
     expect(getByText('12-18 Dec 2026 · 7 days')).toBeTruthy();
-    expect(getByText('Safe')).toBeTruthy();
+    expect(getAllByText('Safe').length).toBeGreaterThan(0);
     expect(queryByTestId('trip-card-sample-swat-naran')).toBeNull();
-    expect(getByTestId('current-trip-heading')).toHaveTextContent('Current trip');
+    expect(getByTestId('current-trip-heading')).toHaveTextContent('Next planned trip');
     expect(queryByTestId('your-trips-heading')).toBeNull();
     expect(queryByTestId('trips-list')).toBeNull();
   });
@@ -158,15 +158,24 @@ describe('HomeScreen', () => {
     expect(onOpenTrip).toHaveBeenCalledWith('sample-hunza-skardu');
   });
 
-  it('shows the no-current-trip state instead of sample data when empty', async () => {
-    const { getByText } = await renderScreen({ trips: [] });
+  it('shows a designed empty-trip card with the route glyph instead of sample data', async () => {
+    const { getByText, getByTestId } = await renderScreen({ trips: [] });
     expect(getByText('No current trip yet')).toBeTruthy();
+    expect(getByText('TRIP PLANNER')).toBeTruthy();
+    const routeIcon = getByTestId('empty-trip-route-icon', { includeHiddenElements: true });
+    const iconStyle = StyleSheet.flatten(routeIcon.props.style);
+    expect(iconStyle.backgroundColor).toBeUndefined();
+    expect(iconStyle.borderWidth).toBeUndefined();
+    expect(getByText('DESTINATION')).toBeTruthy();
+    expect(getByText('TRAVEL DATES')).toBeTruthy();
+    expect(getByText('ROAD CHECK')).toBeTruthy();
   });
 
-  it('offers a prominent Plan a trip button', async () => {
-    const { getByText, onPlanTrip } = await renderScreen({
+  it('offers a prominent Plan a trip button with the Font Awesome route icon', async () => {
+    const { getByText, getByTestId, onPlanTrip } = await renderScreen({
       userId: 'masab',
     });
+    expect(getByTestId('home-plan-trip-route-icon').props.accessibilityLabel).toBe('Font Awesome solid route icon');
     await fireEvent.press(getByText('Plan a trip'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });

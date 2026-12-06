@@ -60,16 +60,14 @@ export type InterestTag =
 // Repair priority from screen 6: the three big cards.
 export type RepairPriority = 'cheap' | 'interests' | 'close';
 
-// Budget and group from screen 5. The slider starts at
-// PKR 60,000, which is the value that gives the user's own
-// example line ("About PKR 12,000 per day" for a 5-day trip),
-// and the traveller counter starts at 1. Both fields have a
-// value from the start, so step 5 always has an answer and Next
-// is enabled on it from the start, unlike steps 1-4.
+// Budget and group from screen 5. The editable budget starts at
+// PKR 60,000, which gives the example line ("About PKR 12,000
+// per day" for a 5-day trip); the traveller counter starts at 1.
+// Both fields have values from the start, so step 5 always has an
+// answer and Next is enabled on it from the start.
 export const DEFAULT_BUDGET_PKR = 60_000;
 export const BUDGET_MIN_PKR = 10_000;
 export const BUDGET_MAX_PKR = 500_000;
-export const BUDGET_STEP_PKR = 5_000;
 export const TRAVELERS_MIN = 1;
 export const TRAVELERS_MAX = 10;
 

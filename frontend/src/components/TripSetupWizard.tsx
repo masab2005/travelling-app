@@ -71,9 +71,9 @@ export default function TripSetupWizard({
   // Step 1 is answered once a city is picked, step 2 once both
   // dates are picked, step 3 once at least one place is picked,
   // step 4 once at least one interest is picked, step 6 once a
-  // priority card is picked. Step 5 is different: the budget
-  // starts at PKR 60,000 and travellers at 1, so it always has
-  // an answer and Next is enabled on it from the start.
+  // priority card is picked. Step 5 is different: its editable
+  // budget starts at PKR 60,000 and travellers at 1, so it always
+  // has an answer and Next is enabled on it from the start.
   const canProceed =
     step === 1
       ? answers.city !== null
@@ -222,6 +222,11 @@ export default function TripSetupWizard({
         <PrimaryButton
           testID="wizard-next-button"
           label={step === 6 ? 'See my plan' : 'Next'}
+          size="lg"
+          backgroundColor={canProceed ? theme.colors.backgroundBrandBold : theme.wizard.nextDisabledBackground}
+          textColor={canProceed ? theme.colors.textInverse : theme.wizard.nextDisabledText}
+          borderColor={canProceed ? theme.colors.backgroundBrandBold : theme.wizard.nextDisabledBackground}
+          fillColor={theme.colors.brandPressed}
           disabled={!canProceed}
           onPress={handleNext}
         />

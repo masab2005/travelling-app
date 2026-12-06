@@ -13,25 +13,19 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../store/AuthContext';
 import { theme } from '../theme';
+import LiquidButton from './LiquidButton';
 import { checkLogin } from '../utils/auth';
 import AuthLogo from './AuthLogo';
+import AuthGlassPanel from './AuthGlassPanel';
 import AuthSpinner from './AuthSpinner';
 import EmailField from './EmailField';
 import LoginBackground from './LoginBackground';
 import PasswordField from './PasswordField';
 
-// The login screen, restyled to the reference card the user shared:
-// the blue PinPeak mark in a white rounded tile over the darkened
-// Hunza photo, the form in one large rounded white card, and the pill
-// button straddling the card's bottom edge, half in and half out, as
-// in the reference. The fields are 80% of the card width, centred.
-// The heading is caps with letter spacing, as in the reference; that
-// is a deliberate deviation from DESIGN.md's sentence-case rule. The
-// button stays brand blue, never the reference amber: amber is our
-// warning colour, and an amber primary button would read as an alert.
-// The all-white logo is no longer used here. Behaviour and copy are
-// unchanged: same validation, same error line, same 900ms spinner on
-// success. No em dashes, no quotes.
+// The sign-in panel borrows the supplied Vitra component's translucent
+// glass treatment, adapted to the warm SafeSafar palette and the existing
+// Expo form. Fields remain solid for legibility. Auth validation, routes,
+// disabled behavior and error copy are unchanged.
 const ERROR_MESSAGE = 'Email or password is wrong. Try again.';
 const SPINNER_DELAY = 900;
 
@@ -101,13 +95,13 @@ export default function LoginForm({
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
             <AuthLogo testID="login-logo" />
-            <View testID="login-card" style={styles.card}>
+            <AuthGlassPanel testID="login-card">
               <Text style={styles.heading}>LOG IN</Text>
               <Text style={styles.body}>
                 The login list could not be loaded. Close the app and try
                 again.
               </Text>
-            </View>
+            </AuthGlassPanel>
           </View>
         </SafeAreaView>
       </LoginBackground>
@@ -120,11 +114,11 @@ export default function LoginForm({
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
             <AuthLogo testID="login-logo" />
-            <View testID="login-card" style={styles.card}>
+            <AuthGlassPanel testID="login-card">
               <View style={styles.spinner}>
                 <AuthSpinner />
               </View>
-            </View>
+            </AuthGlassPanel>
           </View>
         </SafeAreaView>
       </LoginBackground>
@@ -143,9 +137,8 @@ export default function LoginForm({
             keyboardShouldPersistTaps="handled"
           >
             <AuthLogo testID="login-logo" />
-            <View testID="login-card" style={styles.card}>
+            <AuthGlassPanel testID="login-card">
               <Text style={styles.heading}>LOG IN</Text>
-
               <EmailField
                 value={email}
                 onChangeText={onEmailChange}
@@ -178,22 +171,23 @@ export default function LoginForm({
               >
                 <Text style={styles.link}>Forgot password</Text>
               </Pressable>
-            </View>
 
-            {/* The button straddles the card's bottom edge, half in
-            and half out, as in the reference. It sits outside the
-            card with a negative top margin of half its height, so no
-            rounded corner can clip it, and the overlap stays exactly
-            28pt whatever the card's height is: the error line only
-            grows the card, it never moves the button. */}
-            <Pressable
-              testID="login-button"
-              accessibilityRole="button"
-              onPress={submit}
-              style={styles.button}
-            >
-              <Text style={styles.buttonText}>Log in</Text>
-            </Pressable>
+              <LiquidButton
+                testID="login-button"
+                label="Log in"
+                accessibilityLabel="Log in"
+                onPress={submit}
+                variant="dark"
+                size="lg"
+                backgroundColor="rgba(255, 255, 255, 0.075)"
+                textColor="#F6F5F2"
+                activeTextColor="#171717"
+                borderColor="rgba(255, 255, 255, 0.42)"
+                focusColor="#F6F5F2"
+                fillColor="#F6F5F2"
+                style={styles.liquidButton}
+              />
+            </AuthGlassPanel>
 
             <View style={styles.belowCard}>
               <Text style={styles.belowCardText}>New here? </Text>
@@ -230,21 +224,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: theme.spacing.space200,
   },
-  // The reference card: very large radius and roomy padding. The
-  // radius is the reference value, not a DESIGN.md token; the card
-  // stays solid white, never frosted glass, so every field stays
-  // readable at a glance on a busy photo.
-  card: {
-    width: '100%',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.surface,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
-    padding: theme.auth.cardPadding,
-  },
+
   spinner: {
     alignItems: 'center',
     paddingVertical: theme.spacing.space200,
@@ -255,65 +235,49 @@ const styles = StyleSheet.create({
     fontSize: theme.auth.headingFontSize,
     fontWeight: '700',
     letterSpacing: theme.auth.headingLetterSpacing,
-    lineHeight: theme.typography.secondary.lineHeight,
-    color: theme.colors.text,
+    lineHeight: 24,
+    color: theme.colors.textInverse,
     textAlign: 'center',
-    marginTop: theme.spacing.space100,
+    marginTop: theme.spacing.space050,
     marginBottom: theme.spacing.space300,
   },
   // The error line lines up with the fields: 80% of the card width,
   // centred, so its left edge meets the fields' left edge.
   error: {
     ...theme.typography.secondary,
-    color: theme.colors.danger.text,
+    color: '#FFD0C8',
     width: theme.auth.fieldWidth,
     alignSelf: 'center',
     marginTop: theme.spacing.space100,
   },
-  // The link stays inside the card, right-aligned below the password
-  // field. It is as wide as the fields and centred, so its right edge
-  // meets the fields' right edge; its bottom margin keeps it clear of
-  // the overlapping button.
   forgot: {
     width: theme.auth.fieldWidth,
     alignSelf: 'center',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     minHeight: 48,
     justifyContent: 'center',
-    marginBottom: theme.spacing.space300,
+    marginTop: -theme.spacing.space050,
+    marginBottom: theme.spacing.space100,
   },
   link: {
     ...theme.typography.body,
-    color: theme.colors.link,
+    color: '#F0A58F',
+    textAlign: 'center',
   },
-  // Pill button in brand blue, 60% of the card width, as in the
-  // reference. Brand blue, never the reference amber: amber is the
-  // warning role in DESIGN.md. The negative top margin pulls it up
-  // over the card's bottom edge by half its height, so it straddles
-  // the edge: 28pt in the card, 28pt out on the photo.
-  button: {
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.full,
-    width: theme.auth.buttonWidth,
-    minHeight: theme.auth.buttonHeight,
+  liquidButton: {
+    width: theme.auth.fieldWidth,
+    minHeight: 54,
     alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.space150,
-    marginTop: -theme.auth.buttonOverlap,
+    paddingHorizontal: theme.spacing.space200,
+    marginTop: theme.spacing.space100,
   },
-  buttonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
-  },
-  // The link below the card, white on the photo, as in the reference.
-  // The top margin clears the button's lower half, then leaves a
-  // 24pt gap; see theme.auth.belowCardMarginTop.
+  // The account switch stays outside the glass panel, with a comfortable
+  // gap and a large touch target.
   belowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: theme.auth.belowCardMarginTop,
+    marginTop: theme.spacing.space200,
     minHeight: 48,
   },
   belowCardText: {
@@ -327,7 +291,7 @@ const styles = StyleSheet.create({
   },
   body: {
     ...theme.typography.body,
-    color: theme.colors.text,
+    color: theme.colors.textInverse,
     textAlign: 'center',
   },
 });

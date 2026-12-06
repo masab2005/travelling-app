@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#F7F4EF",
         "backgroundImage": "./assets/images/adaptive-icon-background.png",
         "foregroundImage": "./assets/images/adaptive-icon.png"
       },
@@ -16,7 +16,7 @@
     "orientation": "portrait",
     "scheme": "safesafar",
     "slug": "safesafar",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "version": "1.0.0",
     "web": {
       "favicon": "./assets/images/favicon.png"
@@ -29,7 +29,7 @@
           "image": "./assets/images/splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#FFFFFF"
+          "backgroundColor": "#F7F4EF"
         }
       ]
     ]

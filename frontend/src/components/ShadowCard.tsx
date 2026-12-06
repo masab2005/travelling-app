@@ -1,6 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { theme } from '../theme';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 // A white card that lifts on a soft shadow instead of a border. One
 // padding, one radius, one shadow, so every card in the app sits on
@@ -21,6 +23,7 @@ export default function ShadowCard({
 }: ShadowCardProps) {
   return (
     <View testID={testID} style={[styles.card, { padding }, style]}>
+      <GlassLayer />
       {children}
     </View>
   );
@@ -28,8 +31,11 @@ export default function ShadowCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     shadowColor: theme.elevation.card.color,
     shadowOpacity: theme.elevation.card.opacity,
     shadowRadius: theme.elevation.card.radius,

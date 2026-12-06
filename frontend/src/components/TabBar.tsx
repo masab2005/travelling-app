@@ -1,250 +1,225 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Tabs } from 'expo-router';
-import {
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { TABS } from '../navigation/tabs';
 import { theme } from '../theme';
-import TabBarBackground from './TabBarBackground';
-import TabBarDisc from './TabBarDisc';
-import TabBarSlotIcon from './TabBarSlotIcon';
 
-// The bottom tab bar, after the Dribbble "Tab Menu" shot the user
-// picked (shot 16023628 by Mater Agency): a floating dark pill bar
-// with a raised circular disc for the active tab. When the tab
-// changes, the disc sinks down, travels along the top edge of the
-// bar as a small blob, then rises at the new tab and settles
-// without overshooting. The bar's top edge dips in a smooth cradle
-// under the disc and slides along with it, like the reference's
-// jelly edge. The disc is brand blue, never the reference lime, and
-// labels sit under the icons, where the reference has icons only:
-// the user asked for labels. One deliberate deviation from
-// DESIGN.md, user-approved: the bar is near-black on a light-theme
-// app. The disc spring is critically damped (see theme.tabs), so
-// there is no bounce or elastic overshoot: DESIGN.md bans those in
-// product UI, and the user asked for the back-and-forth vibration
-// to go.
-//
-// How it works: the disc's x is a shared value, sprung to the new
-// tab's slot centre on a tab change. How sunk and how settled the
-// disc is comes from how far it is from its target: fully sunk
-// halfway between tabs, fully raised when it rests on one. The
-// background path and the disc read those same shared values, so
-// the cradle, the disc and the icons all move as one. With reduced
-// motion on, the disc jumps straight to the new tab with no travel.
+type TabRoute = { key: string; name: string };
+export type TabBarProps = {
+  state: { index: number; routes: TabRoute[] };
+  emitter: { emit: (event: { type: 'tabPress'; target: string; canPreventDefault: true }) => { defaultPrevented: boolean } };
+  navigateToTab: (key: string) => void;
+  insets?: { top: number; bottom: number; left: number; right: number };
+};
 
-// The tab bar's props, taken from the Tabs component itself: Expo
-// Router 58 vendors its own bottom-tabs types, and the separate
-// @react-navigation/bottom-tabs package is not installed, so the
-// type is derived from the tabBar prop instead of imported.
-export type TabBarProps = Parameters<
-  NonNullable<ComponentProps<typeof Tabs>['tabBar']>
->[0];
-
-export default function TabBar({
-  state,
-  emitter,
-  navigateToTab,
-  insets,
-}: TabBarProps) {
-  const reduceMotion = useReducedMotion();
-  const [barWidth, setBarWidth] = useState(0);
-  const barWidthShared = useSharedValue(0);
-  const discX = useSharedValue(0);
-  const targetX = useSharedValue(0);
-  const didInit = useRef(false);
-
-  const slotWidth = barWidth > 0 ? barWidth / TABS.length : 0;
-  const slotCenter = (index: number) => (index + 0.5) * slotWidth;
+/** Expo-native glass dock: rounded blurred capsule, touch-safe labels, active pill and web hover tooltip. */
+export default function TabBar({ state, emitter, navigateToTab, insets }: TabBarProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [spinValues] = useState(() => state.routes.map(() => new Animated.Value(0)));
+  const bottomInset = insets?.bottom ?? 0;
 
   useEffect(() => {
-    barWidthShared.value = barWidth;
-  }, [barWidth, barWidthShared]);
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => { if (mounted) setReduceMotion(enabled); })
+      .catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
 
-  useEffect(() => {
-    if (barWidth === 0) {
-      return;
-    }
-    const next = (state.index + 0.5) * (barWidth / TABS.length);
-    targetX.value = next;
-    if (!didInit.current) {
-      // First layout: place the disc, do not animate it in from the
-      // left edge.
-      discX.value = next;
-      didInit.current = true;
-    } else if (reduceMotion) {
-      discX.value = next;
-    } else {
-      discX.value = withSpring(next, theme.tabs.discSpring);
-    }
-  }, [barWidth, state.index, reduceMotion, discX, targetX]);
-
-  // How far the disc is from its target, 0 to 1: fully sunk halfway
-  // to the next tab, fully raised when it rests on one.
-  const sinkFactor = useDerivedValue(() => {
-    const slot = barWidthShared.value / TABS.length;
-    if (slot === 0) {
-      return 0;
-    }
-    return Math.min(Math.abs(discX.value - targetX.value) / (slot / 2), 1);
-  });
-
-  // How settled the disc is, 0 to 1: 1 when it rests on its tab.
-  // The disc icon fades in with this, so it appears as the disc
-  // rises at the new tab.
-  const settled = useDerivedValue(() => {
-    const distance = Math.abs(discX.value - targetX.value);
-    return 1 - Math.min(distance / 30, 1);
-  });
-
-  const dipDepth = useDerivedValue(() => {
-    const { dipRestDepth, dipTravelDepth } = theme.tabs;
-    return dipRestDepth + (dipTravelDepth - dipRestDepth) * sinkFactor.value;
-  });
+  const spinIcon = (index: number) => {
+    if (reduceMotion) return;
+    const spin = spinValues[index];
+    if (!spin) return;
+    spin.stopAnimation();
+    spin.setValue(0);
+    Animated.timing(spin, {
+      toValue: 1,
+      duration: 560,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) spin.setValue(0);
+    });
+  };
 
   const onPressTab = (index: number) => {
     const route = state.routes[index];
-    if (route === undefined) {
-      return;
-    }
-    const event = emitter.emit({
-      type: 'tabPress',
-      target: route.key,
-      canPreventDefault: true,
-    });
-    if (state.index !== index && !event.defaultPrevented) {
-      navigateToTab(route.key);
-    }
+    if (!route) return;
+    const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (state.index !== index && !event.defaultPrevented) navigateToTab(route.key);
   };
 
   return (
-    <>
-      {/* A canvas wash under the floating bar, so a list scrolling out
-      of view fades instead of crossing the bar at full contrast. It is
-      canvas coloured, not dark, so it reads as the page continuing
-      behind a floating object. */}
-      <View
-        style={styles.scrim}
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      />
-      <View
-        testID="tab-bar"
-        style={[
-          styles.container,
-          { bottom: insets.bottom + theme.tabs.barMarginBottom },
-        ]}
-        pointerEvents="box-none"
-      >
-        <View
-          testID="tab-bar-pill"
-          style={styles.bar}
-          onLayout={(event) => {
-            setBarWidth(event.nativeEvent.layout.width);
-          }}
-        >
-          {barWidth > 0 ? (
-            <TabBarBackground
-              discX={discX}
-              dipDepth={dipDepth}
-              barWidth={barWidth}
-            />
-          ) : null}
-
-          <View style={styles.tabsRow}>
-            {state.routes.map((route, index) => {
-              const tab = TABS.find((entry) => entry.name === route.name);
-              if (tab === undefined) {
-                return null;
-              }
-              const isFocused = state.index === index;
-              return (
-                <Pressable
-                  key={route.key}
-                  testID={`tab-${tab.name}`}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isFocused }}
-                  accessibilityLabel={tab.title}
-                  onPress={() => onPressTab(index)}
-                  style={styles.tab}
+    <View
+      testID="tab-bar"
+      style={[styles.container, { bottom: Math.max(bottomInset + 10, 12) }]}
+      pointerEvents="box-none"
+      accessibilityRole="tablist"
+    >
+      <View testID="tab-bar-pill" style={styles.dock}>
+        <BlurView
+          testID="tab-bar-glass-blur"
+          intensity={72}
+          tint="dark"
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+        <View pointerEvents="none" style={styles.glassWash} />
+        {state.routes.map((route, index) => {
+          const tab = TABS.find((entry) => entry.name === route.name);
+          if (!tab) return null;
+          const focused = state.index === index;
+          const hovered = hoveredIndex === index;
+          const iconColor = focused ? theme.tabs.iconActive : theme.tabs.iconInactive;
+          return (
+            <Pressable
+              key={route.key}
+              testID={`tab-${tab.name}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={tab.title}
+              onPress={() => onPressTab(index)}
+              onPressIn={() => spinIcon(index)}
+              onHoverIn={() => {
+                setHoveredIndex(index);
+                spinIcon(index);
+              }}
+              onHoverOut={() => setHoveredIndex((current) => current === index ? null : current)}
+              style={({ pressed }) => [
+                styles.tab,
+                hovered ? styles.tabHovered : null,
+                pressed ? styles.pressed : null,
+              ]}
+            >
+              {hovered ? (
+                <View pointerEvents="none" style={styles.tooltip}>
+                  <Text style={styles.tooltipText}>{tab.title}</Text>
+                </View>
+              ) : null}
+              <Animated.View
+                testID={`tab-icon-motion-${tab.name}`}
+                style={{
+                  transform: [
+                    { perspective: 700 },
+                    {
+                      rotateY: spinValues[index]?.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0deg', '360deg'],
+                      }) ?? '0deg',
+                    },
+                  ],
+                }}
+              >
+                <View
+                  testID={tab.name === 'my-trips' ? 'my-trips-route-icon' : focused ? 'tab-active-icon-wrap' : undefined}
+                  accessibilityLabel={tab.name === 'my-trips' ? 'Font Awesome solid route icon' : undefined}
+                  style={[styles.iconWrap, focused ? styles.iconWrapSelected : null]}
                 >
-                  <TabBarSlotIcon
-                    icon={tab.iconOutline}
-                    slotX={slotCenter(index)}
-                    discX={discX}
-                  />
-                  <Text
-                    style={[
-                      styles.label,
-                      {
-                        color: isFocused
-                          ? theme.tabs.labelActive
-                          : theme.tabs.labelInactive,
-                      },
-                    ]}
-                  >
-                    {tab.title}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {barWidth > 0 ? (
-            <TabBarDisc
-              discX={discX}
-              sinkFactor={sinkFactor}
-              settled={settled}
-              barWidth={barWidth}
-            />
-          ) : null}
-        </View>
+                  {tab.name === 'my-trips' ? (
+                    <FontAwesome5 name="route" solid size={theme.tabs.iconSize} color={iconColor} />
+                  ) : (
+                    <Ionicons
+                      name={focused ? tab.icon : tab.iconOutline}
+                      size={theme.tabs.iconSize}
+                      color={iconColor}
+                    />
+                  )}
+                </View>
+              </Animated.View>
+              <Text style={[styles.label, focused ? styles.labelSelected : null]}>{tab.title}</Text>
+            </Pressable>
+          );
+        })}
       </View>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The container floats above the screen and never blocks touches
-  // outside the pill: only the bar itself takes touches.
   container: {
     position: 'absolute',
-    left: theme.tabs.barMarginHorizontal,
-    right: theme.tabs.barMarginHorizontal,
+    left: 12,
+    right: 12,
+    zIndex: 20,
+    backgroundColor: 'transparent',
   },
-  scrim: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: theme.tabs.scrimHeight,
-    backgroundColor: theme.colors.canvas,
-    opacity: 0.94,
-  },
-  bar: {
+  dock: {
     position: 'relative',
-    height: theme.tabs.barHeight,
-  },
-  tabsRow: {
+    overflow: 'hidden',
+    minHeight: 62,
     flexDirection: 'row',
-    height: theme.tabs.barHeight,
+    alignItems: 'center',
+    borderRadius: theme.tabs.barRadius,
+    borderWidth: 1,
+    borderColor: theme.tabs.barBorder,
+    backgroundColor: theme.tabs.barBackground,
+    paddingHorizontal: 8,
+    shadowColor: '#000000',
+    shadowOpacity: 0.30,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
+  },
+  glassWash: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(255, 255, 255, 0.045)',
   },
   tab: {
+    position: 'relative',
     flex: 1,
+    minWidth: 0,
+    minHeight: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: theme.spacing.space050,
-    minHeight: 48,
+    gap: 1,
+    borderRadius: 999,
+  },
+  tabHovered: {
+    transform: [{ translateY: -2 }, { scale: 1.03 }],
+  },
+  pressed: { opacity: 0.78, transform: [{ scale: 0.96 }] },
+  iconWrap: {
+    width: 38,
+    height: 26,
+    borderRadius: theme.radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapSelected: {
+    backgroundColor: theme.tabs.selectedBackground,
+    borderWidth: 1,
+    borderColor: 'rgba(240, 165, 143, 0.18)',
   },
   label: {
+    fontFamily: 'Poppins-Medium',
     fontSize: theme.tabs.labelFontSize,
-    fontWeight: '500',
+    lineHeight: 16,
+    color: theme.tabs.labelInactive,
+  },
+  labelSelected: { color: theme.tabs.labelActive },
+  tooltip: {
+    position: 'absolute',
+    bottom: '100%',
+    marginBottom: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: 'rgba(20, 20, 22, 0.94)',
+    zIndex: 30,
+  },
+  tooltipText: {
+    color: '#F7F4EF',
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
     lineHeight: 16,
   },
 });

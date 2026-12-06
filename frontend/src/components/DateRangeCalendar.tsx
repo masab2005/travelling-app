@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayCellSelected: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     borderRadius: theme.radius.full,
   },
   dayCellInRange: {
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
   },
   dayTextSelected: {
-    color: theme.colors.textInverse,
+    color: theme.colors.textOnBrand,
     fontWeight: '600',
   },
   dayTextInRange: {

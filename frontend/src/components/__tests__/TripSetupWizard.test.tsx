@@ -630,7 +630,7 @@ describe('trip setup wizard, step 4', () => {
     ).toEqual({ disabled: true });
   });
 
-  it('Next on step 4 opens step 5 with the budget slider', async () => {
+  it('Next on step 4 opens step 5 with an editable budget input', async () => {
     const { getByTestId, getByText } = await render(<TripSetupRoute />);
     await goToStep4(getByTestId);
     await fireEvent.press(getByTestId('interest-chip-trekking'));
@@ -737,27 +737,19 @@ describe('trip setup wizard, step 5', () => {
     await fireEvent.press(getByTestId(`calendar-day-${targetIso(endDay)}`));
   };
 
-  // Sets the slider to a value by faking its measured width and
-  // then moving to a position on the track, as a tap or drag
-  // would. The track is 300 wide in the test, so the middle of
-  // it is PKR 255,000, the right end is PKR 500,000 and the left
-  // end is PKR 10,000.
-  const slideBudgetTo = async (
-    getByTestId: Awaited<ReturnType<typeof render>>['getByTestId'],
-    locationX: number,
-  ) => {
-    const slider = getByTestId('budget-slider');
-    await fireEvent.layout(slider, { width: 300 });
-    await fireEvent(slider, 'responderMove', {
-      nativeEvent: { locationX },
-    });
-  };
-
   it('shows the default budget and per-day line, and Next is enabled from the start', async () => {
-    const { getByTestId, getByText } = await render(<TripSetupRoute />);
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <TripSetupRoute />,
+    );
     await goToStep5(getByTestId);
     expect(getByText('Budget and group')).toBeTruthy();
-    expect(getByText('PKR 60,000')).toBeTruthy();
+    expect(getByTestId('budget-input').props.value).toBe('60,000');
+    expect(getByTestId('budget-input')).toHaveStyle({ textAlign: 'center' });
+    expect(getByTestId('travelers-counter')).toHaveStyle({
+      alignSelf: 'center',
+      justifyContent: 'center',
+    });
+    expect(queryByTestId('budget-slider')).toBeNull();
     // The default budget over the 5-day trip from step 2.
     expect(getByText('About PKR 12,000 per day')).toBeTruthy();
     expect(getByTestId('travelers-count').props.children).toBe(1);
@@ -768,33 +760,27 @@ describe('trip setup wizard, step 5', () => {
     });
   });
 
-  it('sliding the budget updates the per-day line with the right math', async () => {
-    const { getByTestId, getByText } = await render(<TripSetupRoute />);
+  it('budget input is editable, updates the daily amount and enforces its limits', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <TripSetupRoute />,
+    );
     await goToStep5(getByTestId);
-    await slideBudgetTo(getByTestId, 150);
-    expect(getByText('PKR 255,000')).toBeTruthy();
-    expect(getByText('About PKR 51,000 per day')).toBeTruthy();
-    await slideBudgetTo(getByTestId, 300);
-    expect(getByText('PKR 500,000')).toBeTruthy();
-    expect(getByText('About PKR 100,000 per day')).toBeTruthy();
-    await slideBudgetTo(getByTestId, 0);
-    expect(getByText('PKR 10,000')).toBeTruthy();
-    expect(getByText('About PKR 2,000 per day')).toBeTruthy();
-  });
+    const input = getByTestId('budget-input');
+    expect(input.props.keyboardType).toBe('number-pad');
+    expect(queryByTestId('budget-slider')).toBeNull();
+    await fireEvent(input, 'focus');
 
-  it('the slider increment and decrement actions move it one step', async () => {
-    const { getByTestId, getByText } = await render(<TripSetupRoute />);
-    await goToStep5(getByTestId);
-    const slider = getByTestId('budget-slider');
-    await fireEvent(slider, 'accessibilityAction', {
-      nativeEvent: { actionName: 'increment' },
-    });
-    expect(getByText('PKR 65,000')).toBeTruthy();
-    expect(getByText('About PKR 13,000 per day')).toBeTruthy();
-    await fireEvent(slider, 'accessibilityAction', {
-      nativeEvent: { actionName: 'decrement' },
-    });
-    expect(getByText('PKR 60,000')).toBeTruthy();
+    await fireEvent.changeText(input, '255000');
+    expect(getByText('About PKR 51,000 per day')).toBeTruthy();
+    expect(input.props.value).toBe('255000');
+
+    await fireEvent.changeText(input, '500000');
+    expect(getByText('About PKR 100,000 per day')).toBeTruthy();
+
+    await fireEvent.changeText(input, '2000');
+    await fireEvent(input, 'blur');
+    expect(input.props.value).toBe('10,000');
+    expect(getByText('About PKR 2,000 per day')).toBeTruthy();
   });
 
   it('the travelers counter goes up and down and stops at 1 and 10', async () => {
@@ -825,7 +811,7 @@ describe('trip setup wizard, step 5', () => {
   it('back keeps the interests and returning keeps the budget and traveler count', async () => {
     const { getByTestId, getByText } = await render(<TripSetupRoute />);
     await goToStep5(getByTestId);
-    await slideBudgetTo(getByTestId, 150);
+    await fireEvent.changeText(getByTestId('budget-input'), '255000');
     expect(getByText('About PKR 51,000 per day')).toBeTruthy();
     await fireEvent.press(getByTestId('travelers-plus'));
     await fireEvent.press(getByTestId('travelers-plus'));
@@ -837,7 +823,7 @@ describe('trip setup wizard, step 5', () => {
     ).toEqual({ selected: true });
     await fireEvent.press(getByTestId('wizard-next-button'));
     expect(getByText('Step 5 of 6')).toBeTruthy();
-    expect(getByText('PKR 255,000')).toBeTruthy();
+    expect(getByTestId('budget-input').props.value).toBe('255,000');
     expect(getByText('About PKR 51,000 per day')).toBeTruthy();
     expect(getByTestId('travelers-count').props.children).toBe(3);
   });

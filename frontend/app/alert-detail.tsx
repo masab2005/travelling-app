@@ -19,7 +19,7 @@ import type {
   DemoTrip,
   DestinationAssessment,
 } from '../src/services/demo-trips';
-import { alertDestinations } from '../src/utils/advisory-presentation';
+import { alertDestinations, presentedTripStatus } from '../src/utils/advisory-presentation';
 import { useDemoTrips } from '../src/hooks/useDemoTrips';
 
 function renderDestination({
@@ -96,7 +96,9 @@ export default function AlertDetail() {
     );
   }
 
-  if (trip === undefined || trip.status === 'safe') {
+  const unavailable = trip !== undefined && presentedTripStatus(trip) === 'unavailable';
+
+  if (trip === undefined || (trip.status === 'safe' && !unavailable)) {
     return (
       <SafeAreaView style={styles.container}>
         <TravelWallpaper patternId="alert-detail-doodles" />
@@ -118,6 +120,25 @@ export default function AlertDetail() {
                 ? 'Safe trips stay in My Trips and don’t have an alert detail page.'
                 : 'This trip is no longer available.'
             }
+            actionLabel="Back to alerts"
+            onPress={() => router.back()}
+            actionTestID="alert-detail-back-button"
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (unavailable) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <TravelWallpaper patternId="alert-detail-doodles" />
+        <View style={styles.emptyScreen}>
+          <EmptyState
+            testID="alert-assessment-unavailable"
+            icon="help-circle-outline"
+            heading="Assessment unavailable"
+            body="No processed advisory covers this trip’s dates or destinations. Missing data does not indicate safe conditions; check current official road and weather updates before travelling."
             actionLabel="Back to alerts"
             onPress={() => router.back()}
             actionTestID="alert-detail-back-button"

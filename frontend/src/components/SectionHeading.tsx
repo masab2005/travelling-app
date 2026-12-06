@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme';
+import LiquidButton from './LiquidButton';
 
 // A section title with an optional quiet action on the right. Before
 // this, every screen wrote its own "Your trips" line and its own
@@ -23,14 +24,20 @@ export default function SectionHeading({
         {title}
       </Text>
       {action !== undefined ? (
-        <Pressable
-          accessibilityRole="button"
+        <LiquidButton
+          label={action.label}
           accessibilityLabel={action.label}
           onPress={action.onPress}
+          size="sm"
+          backgroundColor="transparent"
+          borderColor="transparent"
+          textColor={theme.colors.link}
+          activeTextColor={theme.colors.link}
+          fillColor={theme.colors.backgroundSelected}
+          labelFontSize={14}
+          labelLineHeight={20}
           style={styles.action}
-        >
-          <Text style={styles.actionLabel}>{action.label}</Text>
-        </Pressable>
+        />
       ) : null}
     </View>
   );
@@ -52,11 +59,6 @@ const styles = StyleSheet.create({
   action: {
     minHeight: 44,
     justifyContent: 'center',
-    paddingLeft: theme.spacing.space100,
-  },
-  actionLabel: {
-    ...theme.typography.secondary,
-    fontWeight: '600',
-    color: theme.colors.link,
+    paddingHorizontal: theme.spacing.space100,
   },
 });

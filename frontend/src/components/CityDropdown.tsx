@@ -52,7 +52,7 @@ export default function CityDropdown({ value, onSelect }: CityDropdownProps) {
               <Ionicons
                 name="checkmark"
                 size={16}
-                color={theme.colors.textInverse}
+                color={theme.colors.textOnBrand}
               />
             </View>
           ) : null}
@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
     alignItems: 'center',
     justifyContent: 'center',
   },

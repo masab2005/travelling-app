@@ -102,6 +102,15 @@ function nearTodayAnswers(
   };
 }
 
+function beyondWindowAnswers(): TripSetupAnswers {
+  const todayIso = toIsoDate(new Date());
+  return {
+    ...ANSWERS,
+    startDate: addDaysIso(todayIso, 20),
+    endDate: addDaysIso(todayIso, 24),
+  };
+}
+
 describe('plan placeholder', () => {
   beforeEach(() => {
     jest.mocked(router.replace).mockClear();
@@ -233,10 +242,10 @@ describe('plan safety banner', () => {
     jest.restoreAllMocks();
   });
 
-  it('shows no advisory data yet for December dates past the window', async () => {
+  it('shows no advisory data yet beyond the advisory window', async () => {
     jest
       .mocked(useLocalSearchParams)
-      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+      .mockReturnValue({ answers: tripSetupAnswersToParam(beyondWindowAnswers()) });
     const { getByTestId, getByText } = await render(<PlanRoute />);
     expect(getByTestId('safety-banner-title')).toHaveTextContent(
       'No advisory data yet',
@@ -286,7 +295,7 @@ describe('plan timeline', () => {
   it('shows a stop card per place with hotel, drive and day cost', async () => {
     jest
       .mocked(useLocalSearchParams)
-      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+      .mockReturnValue({ answers: tripSetupAnswersToParam(beyondWindowAnswers()) });
     const { getByTestId, getByText, getAllByText } = await render(
       <PlanRoute />,
     );

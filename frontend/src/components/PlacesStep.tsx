@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme';
 import { DESTINATIONS } from '../data/destinations';
 import type { Destination } from '../data/destinations';
 import type { DestinationId } from '../types/trip-setup';
 import { suggestDestinationIds } from '../utils/destinations';
 import DestinationCard from './DestinationCard';
+import LiquidButton from './LiquidButton';
 
 // Setup step 3: "Where do you want to go?" "Suggest for me" at
 // the top, then the 9 destination cards in a 2-column grid. A tap
@@ -65,23 +65,19 @@ export default function PlacesStep({
       contentContainerStyle={styles.list}
       ListHeaderComponent={
         <View>
-          <Pressable
+          <LiquidButton
             testID="suggest-for-me"
-            accessibilityRole="button"
             accessibilityLabel="Suggest for me"
+            label="Suggest for me"
+            icon="sparkles-outline"
             onPress={handleSuggest}
-            style={({ pressed }) => [
-              styles.suggestButton,
-              pressed ? styles.suggestButtonPressed : null,
-            ]}
-          >
-            <Ionicons
-              name="sparkles-outline"
-              size={18}
-              color={theme.colors.brand}
-            />
-            <Text style={styles.suggestButtonText}>Suggest for me</Text>
-          </Pressable>
+            size="default"
+            backgroundColor={theme.colors.muted}
+            borderColor={theme.colors.muted}
+            textColor={theme.colors.brand}
+            activeTextColor={theme.colors.brand}
+            fillColor={theme.colors.backgroundSelected}
+          />
           <Text style={styles.suggestNote}>
             We pick three cheap places you can change.
           </Text>
@@ -99,22 +95,6 @@ const styles = StyleSheet.create({
   row: {
     gap: theme.spacing.space150,
     marginBottom: theme.spacing.space150,
-  },
-  suggestButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.space100,
-    minHeight: 48,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.muted,
-  },
-  suggestButtonPressed: {
-    transform: [{ scale: theme.motion.pressScale }],
-  },
-  suggestButtonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.brand,
   },
   suggestNote: {
     ...theme.typography.caption,

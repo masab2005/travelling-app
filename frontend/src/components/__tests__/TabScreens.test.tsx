@@ -308,17 +308,22 @@ describe('tab screens', () => {
     expect(jest.mocked(router.push)).toHaveBeenCalledWith('/trip-setup');
   });
 
-  it('shows only caution and red-alert trips on Alerts', async () => {
+  it('shows only caution and alert trips backed by model evidence on Alerts', async () => {
     jest.mocked(router.push).mockClear();
-    const { findByTestId, getByTestId, getByText, queryByTestId } =
+    const { findByTestId, getByTestId, getByText, getAllByText, queryByTestId, queryByText } =
       await render(<Alerts />);
     expect(await findByTestId('alert-trip-demo-trip-hunza-skardu')).toBeTruthy();
     expect(getByTestId('alert-trip-demo-trip-swat-chitral')).toBeTruthy();
     expect(getByTestId('alerts-list')).toBeTruthy();
     expect(queryByTestId('alert-trip-demo-trip-naran')).toBeNull();
-    expect(getByText('Red alert')).toBeTruthy();
-    expect(getByText('Caution')).toBeTruthy();
-    expect(queryByTestId('alerts-demo-banner')).toBeNull();
+    expect(getAllByText('Alert · Class 2').length).toBeGreaterThan(0);
+    expect(getAllByText('Caution · Class 1').length).toBeGreaterThan(0);
+    expect(queryByText('Assessment unavailable')).toBeNull();
+    expect(getByText('Historical demo · NOT LIVE')).toBeTruthy();
+    expect(queryByTestId('reload-demo')).toBeNull();
+    expect(getByText('Hunza')).toBeTruthy();
+    expect(getByText('22 Jul 2022 – 24 Jul 2022')).toBeTruthy();
+    expect(getAllByText('Model excerpt').length).toBeGreaterThan(0);
 
     await fireEvent.press(getByTestId('alert-trip-demo-trip-hunza-skardu'));
     expect(jest.mocked(router.push)).toHaveBeenCalledWith({
@@ -327,14 +332,18 @@ describe('tab screens', () => {
     });
   });
 
-  it('keeps the Alerts list empty when every trip is safe', async () => {
+  it('does not list trips without model evidence as safe or classified', async () => {
     jest.mocked(getDemoTrips).mockResolvedValue({
       ...DEMO_TRIPS,
       trips: [DEMO_TRIPS.trips[2]],
     });
-    const { findByTestId, queryByTestId } = await render(<Alerts />);
+    const { findByTestId, queryByText, queryByTestId } = await render(<Alerts />);
     expect(await findByTestId('alerts-empty')).toBeTruthy();
     expect(queryByTestId('alert-trip-demo-trip-naran')).toBeNull();
+    expect(queryByText('Assessment unavailable')).toBeNull();
+    expect(
+      queryByText(/Missing model evidence does not mean conditions are safe/i),
+    ).toBeTruthy();
   });
 
   it('explains the travel update in plain language and opens trip repair', async () => {
@@ -345,9 +354,9 @@ describe('tab screens', () => {
     expect(getByText('Stops to review')).toBeTruthy();
     expect(
       getAllByText('Travel could be difficult or unsafe in this area.'),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(queryByText(/class 2 probability/i)).toBeNull();
-    expect(queryByText(/example|not live|demo data/i)).toBeNull();
+    expect(getByText(/historical demo analysis · NOT LIVE/i)).toBeTruthy();
     expect(
       getByText(
         'Check the latest official road and weather updates before you travel.',
@@ -493,17 +502,19 @@ describe('tab screens', () => {
     expect(getByTestId('priority-cheap').props.accessibilityState.checked).toBe(
       true,
     );
+    expect(getByTestId('light-mode-switch')).toBeTruthy();
+    expect(getByTestId('light-mode-switch').props.accessibilityLabel).toBe('Light mode');
     expect(getByTestId('safety-alerts-switch').props.value).toBe(true);
     expect(
       getByText('Recommended to stay informed about your trips.'),
     ).toBeTruthy();
     expect(
       getByText(
-        'Alerts come from official NDMA and PMD advisories. They are guidance, not a guarantee. Always check road conditions before you travel.',
+        'Demo alerts use historical sample notices and are not live NDMA or PMD warnings. Verify current official advisories and road conditions before travelling.',
       ),
     ).toBeTruthy();
     expect(getByText('Version 1.0.0')).toBeTruthy();
-    expect(queryByText(/preview only|mock data|not a live feed/i)).toBeNull();
+    expect(queryByText(/not live NDMA or PMD warnings/i)).toBeTruthy();
   });
 
   it('updates trip priority and safety-alert preference', async () => {

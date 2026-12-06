@@ -8,6 +8,18 @@ type AlertsListHeaderProps = {
   cautionCount: number;
 };
 
+function Metric({ label, count, kind }: { label: string; count: number; kind: 'alert' | 'caution' }) {
+  const semantic = kind === 'alert' ? theme.colors.danger : theme.colors.warning;
+  return (
+    <View style={[styles.metric, { backgroundColor: semantic.background, borderColor: semantic.border }]}>
+      <Text style={[styles.metricLabel, { color: semantic.textBolder }]}>{label}</Text>
+      <Text style={[styles.metricCount, { color: theme.colors.text }]}>
+        {count} {count === 1 ? 'trip' : 'trips'}
+      </Text>
+    </View>
+  );
+}
+
 export default function AlertsListHeader({
   tripCount,
   alertCount,
@@ -15,93 +27,39 @@ export default function AlertsListHeader({
 }: AlertsListHeaderProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.eyebrow}>Travel safety</Text>
-      <Text style={styles.title} accessibilityRole="header">
-        Alerts
-      </Text>
-      <Text style={styles.subtitle}>
-        Weather updates that may affect your trips.
-      </Text>
-      <View style={styles.summary}>
-        <View style={styles.summaryMark}>
-          <Ionicons
-            name="pulse-outline"
-            size={20}
-            color={theme.colors.brand}
-          />
-        </View>
-        <View style={styles.summaryText}>
-          <Text style={styles.summaryTitle}>
-            {tripCount === 0
-              ? 'No trips need attention'
-              : `${tripCount} ${tripCount === 1 ? 'trip' : 'trips'} to check`}
-          </Text>
-          <Text style={styles.summaryDetail}>
-            {alertCount} red alert · {cautionCount} caution
-          </Text>
-        </View>
+      <View style={styles.demoLabel}>
+        <Ionicons name="time-outline" size={14} color={theme.colors.textSubtle} />
+        <Text style={styles.demoText}>Historical demo · NOT LIVE</Text>
       </View>
-      <Text style={styles.sectionTitle}>Your travel updates</Text>
+      <Text style={styles.title} accessibilityRole="header">Trips to review</Text>
+      <Text style={styles.subtitle}>
+        {tripCount === 0
+          ? 'No Class 1 or Class 2 results in this sample.'
+          : 'Historical model classifications from archived notices.'}
+      </Text>
+      <View style={styles.metricRow}>
+        <Metric label="Caution · Class 1" count={cautionCount} kind="caution" />
+        <Metric label="Alert · Class 2" count={alertCount} kind="alert" />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: theme.spacing.space200,
-  },
-  eyebrow: {
-    ...theme.typography.label,
-    color: theme.colors.brand,
-  },
-  title: {
-    ...theme.typography.display,
-    color: theme.colors.text,
-    marginTop: theme.spacing.space050,
-  },
-  subtitle: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space050,
-  },
-  summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.space150,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.surface,
-    padding: theme.spacing.space200,
-    marginTop: theme.spacing.space200,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
-  },
-  summaryMark: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summaryText: {
+  container: { gap: 10, marginBottom: 18 },
+  demoLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  demoText: { ...theme.typography.caption, color: theme.colors.textSubtle, fontFamily: 'Poppins-Medium' },
+  metricRow: { flexDirection: 'row', gap: 10, marginTop: 2 },
+  metric: {
     flex: 1,
+    minHeight: 68,
+    borderRadius: 15,
+    borderWidth: 1,
+    padding: 12,
+    justifyContent: 'space-between',
   },
-  summaryTitle: {
-    ...theme.typography.heading,
-    color: theme.colors.text,
-  },
-  summaryDetail: {
-    ...theme.typography.caption,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space050,
-  },
-  sectionTitle: {
-    ...theme.typography.sectionTitle,
-    color: theme.colors.text,
-    marginTop: theme.spacing.space300,
-    marginBottom: theme.spacing.space150,
-  },
+  metricLabel: { ...theme.typography.caption, fontFamily: 'Poppins-Medium' },
+  metricCount: { ...theme.typography.metric, fontSize: 22, lineHeight: 28 },
+  title: { ...theme.typography.sectionTitle, color: theme.colors.text, marginTop: 2 },
+  subtitle: { ...theme.typography.secondary, color: theme.colors.textSubtle },
 });

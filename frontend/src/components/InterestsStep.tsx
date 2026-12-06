@@ -64,7 +64,7 @@ export default function InterestsStep({
                 <Ionicons
                   name="checkmark"
                   size={16}
-                  color={theme.colors.textInverse}
+                  color={theme.colors.textOnBrand}
                 />
               ) : null}
               <Text
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
   },
   chipSelected: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.backgroundBrandBold,
   },
   chipPressed: {
     transform: [{ scale: theme.motion.pressScale }],
@@ -108,6 +108,6 @@ const styles = StyleSheet.create({
   },
   chipTextSelected: {
     ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
+    color: theme.colors.textOnBrand,
   },
 });

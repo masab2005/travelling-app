@@ -48,7 +48,7 @@ export default function NameField({
         returnKeyType="next"
         onSubmitEditing={onSubmitEditing}
         placeholder="Full name"
-        placeholderTextColor={theme.colors.textMuted}
+        placeholderTextColor="rgba(246, 245, 242, 0.68)"
       />
     </View>
   );
@@ -61,9 +61,9 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space150,
     width: theme.auth.fieldWidth,
     alignSelf: 'center',
-    backgroundColor: theme.colors.field,
-    borderWidth: 2,
-    borderColor: theme.colors.field,
+    backgroundColor: 'rgba(10, 12, 16, 0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     borderRadius: theme.radius.control,
     minHeight: theme.auth.fieldHeight,
     paddingHorizontal: theme.spacing.space150,
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   },
   input: {
     ...theme.typography.body,
-    color: theme.colors.text,
+    color: theme.colors.textInverse,
     flex: 1,
     // As in PasswordField: without minWidth 0 the input cannot shrink
     // below its longest word, so a long typed name would push the

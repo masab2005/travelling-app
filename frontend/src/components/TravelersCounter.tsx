@@ -21,7 +21,7 @@ export default function TravelersCounter({
   const canIncrease = travelers < TRAVELERS_MAX;
 
   return (
-    <View style={styles.counter}>
+    <View testID="travelers-counter" style={styles.counter}>
       <Pressable
         testID="travelers-minus"
         accessibilityRole="button"
@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
   counter: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
     gap: theme.spacing.space200,
   },
   button: {

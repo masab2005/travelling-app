@@ -25,6 +25,8 @@ import { driveLabel, formatCostRange } from '../utils/itinerary';
 import { DESTINATION_PHOTOS } from './destinationPhotos';
 import PlanBTag from './PlanBTag';
 import StatusLozenge from './StatusLozenge';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 type TimelineStopCardProps = {
   stop: ItineraryStop;
@@ -64,6 +66,7 @@ export default function TimelineStopCard({
           pressed ? styles.cardPressed : null,
         ]}
       >
+        <GlassLayer />
         <View style={styles.photoWrap}>
           <Image
             testID={`timeline-stop-photo-${stop.destinationId}`}
@@ -116,8 +119,10 @@ export default function TimelineStopCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
     borderRadius: theme.radius.surface,
+    borderWidth: 1,
+    borderColor: GLASS_RIM,
     overflow: 'hidden',
     shadowColor: theme.elevation.card.color,
     shadowOpacity: theme.elevation.card.opacity,

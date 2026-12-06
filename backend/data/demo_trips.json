@@ -1,7 +1,40 @@
 {
   "demo_only": true,
-  "description": "Synthetic saved trips; statuses are recalculated from real saved advisory PDFs.",
+  "description": "Synthetic sample trips aligned to the saved July 2022 advisory; destination classes are recalculated by the model and are not live.",
   "trips": [
+    {
+      "trip_id": "trip-bcced2ab2570",
+      "owner_id": "user-0gd962gv",
+      "created_at": "2026-12-06T11:48:30.423911+00:00",
+      "pdf_filename": "3iyC2tAw2TEctS2IMPJw.pdf",
+      "traveler_id": "user-0gd962gv",
+      "trip_name": "Chitral and Dir and Swat trip",
+      "start_date": "2026-12-09",
+      "end_date": "2026-12-16",
+      "destination_ids": [
+        "chitral",
+        "dir",
+        "swat"
+      ],
+      "answers": {
+        "city": "Lahore",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-16",
+        "places": [
+          "chitral",
+          "dir",
+          "swat"
+        ],
+        "interests": [
+          "adventure",
+          "relaxation"
+        ],
+        "budgetPkr": 60000,
+        "travelers": 1,
+        "priority": "close"
+      },
+      "hotel_band": "mid"
+    },
     {
       "trip_id": "demo-trip-hunza-skardu",
       "traveler_id": "demo",
@@ -11,15 +44,15 @@
         "hunza",
         "skardu"
       ],
-      "start_date": "2022-07-27",
-      "end_date": "2022-07-29",
+      "start_date": "2022-07-22",
+      "end_date": "2022-07-24",
       "pdf_filename": "3iyC2tAw2TEctS2IMPJw.pdf",
       "created_at": "2022-07-19T00:00:00+00:00",
       "hotel_band": "budget",
       "answers": {
         "city": "Islamabad",
-        "startDate": "2022-07-27",
-        "endDate": "2022-07-29",
+        "startDate": "2022-07-22",
+        "endDate": "2022-07-24",
         "places": [
           "hunza",
           "skardu"
@@ -36,7 +69,7 @@
       "trip_id": "demo-trip-swat-chitral",
       "traveler_id": "demo-user-02",
       "owner_id": "demo",
-      "trip_name": "Swat and Chitral getaway",
+      "trip_name": "Swat and Chitral trip",
       "destination_ids": [
         "swat",
         "chitral"
@@ -59,34 +92,6 @@
         ],
         "budgetPkr": 60000,
         "travelers": 2,
-        "priority": "interests"
-      }
-    },
-    {
-      "trip_id": "demo-trip-naran",
-      "traveler_id": "demo-user-03",
-      "owner_id": "demo",
-      "trip_name": "Naran autumn visit",
-      "destination_ids": [
-        "naran"
-      ],
-      "start_date": "2026-11-24",
-      "end_date": "2026-11-24",
-      "pdf_filename": "6b05154028e8a.pdf",
-      "created_at": "2026-11-24T00:00:00+00:00",
-      "hotel_band": "mid",
-      "answers": {
-        "city": "Islamabad",
-        "startDate": "2026-11-24",
-        "endDate": "2026-11-24",
-        "places": [
-          "naran"
-        ],
-        "interests": [
-          "nature"
-        ],
-        "budgetPkr": 60000,
-        "travelers": 1,
         "priority": "interests"
       }
     }

@@ -3,19 +3,10 @@ import { Image, StyleSheet, View } from 'react-native';
 import { theme } from '../theme';
 import TravelWallpaper from './TravelWallpaper';
 
-// The login screen's photo backdrop: the Hunza Valley from Eagle's
-// Nest, with a wash over it. The wash is at 0.45: enough for the
-// white link below the card to hold contrast, light enough that the
-// photo still reads as a mountain valley rather than a dark room.
-// Everything readable lives in the white card, so the photo never
-// has to carry text on its own. The photo is decorative,
-// so it is hidden from assistive tech.
-// No text ever sits on the photo itself except the white link below
-// the card, as in the reference: everything readable lives in the
-// opaque white card, so contrast is the same token pairs as the
-// plain screen. That is the whole point of the scrim-and-card
-// pattern: the background can be any photo and the text still holds
-// 4.5:1.
+// Hunza photo backdrop with a restrained dark wash. The translucent
+// auth panel blurs the scenery beneath it; labels and inputs keep their
+// own contrast rather than relying on the photo. The image is decorative
+// and hidden from assistive technology.
 // ImageBackground is deprecated in this React Native version, so this
 // is a View with an absolutely positioned Image instead, which is the
 // replacement the deprecation message itself points to.

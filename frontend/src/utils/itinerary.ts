@@ -82,7 +82,7 @@ export function driveLabel(stop: ItineraryStop): string {
 // The budget bar verdict: the trip total is a range and the
 // budget is one number, so the verdict compares the range
 // against it. The wizard budget is compared as a per-person
-// budget, because the slider hint divides the budget by days
+// budget, because the per-day hint divides the budget by days
 // only, matching the per-person day costs in the dataset.
 export type BudgetVerdict = 'within' | 'maybe' | 'over';
 

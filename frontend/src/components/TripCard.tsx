@@ -4,6 +4,8 @@ import { theme } from '../theme';
 import type { SavedTrip } from '../types/trip';
 import StatusLozenge from './StatusLozenge';
 import { TRIP_PHOTOS } from './tripPhotos';
+import { GLASS_RIM, GLASS_SURFACE } from '../theme/glass';
+import GlassLayer from './GlassLayer';
 
 // One saved trip on the Home and My trips lists: a tall photo on
 // the left, then the places, the dates and the safety lozenge. The
@@ -59,6 +61,7 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
   if (onPress === undefined) {
     return (
       <View testID={`trip-card-${trip.id}`} style={styles.card}>
+        <GlassLayer />
         {content}
       </View>
     );
@@ -75,6 +78,7 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
         pressed ? styles.cardPressed : null,
       ]}
     >
+      <GlassLayer />
       {content}
     </Pressable>
   );
@@ -82,8 +86,11 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: theme.colors.surface,
+    backgroundColor: GLASS_SURFACE,
+    borderColor: GLASS_RIM,
+    borderWidth: 1,
     borderRadius: theme.radius.surface,
+    overflow: 'hidden',
     padding: theme.spacing.space150,
     marginBottom: theme.spacing.space150,
     flexDirection: 'row',

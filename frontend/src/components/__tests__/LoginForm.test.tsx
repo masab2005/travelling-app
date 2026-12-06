@@ -10,6 +10,7 @@ import {
 } from '@jest/globals';
 import { AuthProvider } from '../../store/AuthContext';
 import LoginForm from '../LoginForm';
+import { theme } from '../../theme';
 
 // In this testing-library version fireEvent is async: every call must
 // be awaited, or the state update it triggers has not flushed yet
@@ -72,24 +73,24 @@ describe('LoginForm', () => {
     expect(getByTestId('login-card')).toBeTruthy();
   });
 
-  it('straddles the button over the card bottom edge, with narrower fields', async () => {
+  it('keeps the glass CTA inside the panel and centers Forgot password', async () => {
     const { getByTestId } = await renderForm();
-    // The button is 56 tall and overlaps the edge by half its height:
-    // a negative top margin of 28, so 28pt sits in the card and 28pt
-    // out on the photo, as in the reference. It is 60% of the card
-    // width, not edge to edge.
     const button = getByTestId('login-button');
+    const card = getByTestId('login-card');
     const buttonStyle = StyleSheet.flatten(button.props.style);
-    expect(buttonStyle.marginTop).toBe(-28);
-    expect(buttonStyle.width).toBe('60%');
-    // The fields are 80% of the card width, centred, as in the
-    // reference. The field's parent is the box that carries the width.
-    const emailField = getByTestId('email-field');
-    const emailBox = emailField.parent;
+    expect(buttonStyle.marginTop).toBeGreaterThan(0);
+    expect(buttonStyle.width).toBe(theme.auth.fieldWidth);
+    expect(buttonStyle.alignSelf).toBe('center');
+    expect(button.parent?.parent).toBe(card);
+
+    const forgotStyle = StyleSheet.flatten(getByTestId('forgot-password').props.style);
+    expect(forgotStyle.alignItems).toBe('center');
+
+    const emailBox = getByTestId('email-field').parent;
     expect(emailBox).not.toBeNull();
-    const boxStyle = StyleSheet.flatten(emailBox!.props.style);
-    expect(boxStyle.width).toBe('80%');
-    expect(boxStyle.alignSelf).toBe('center');
+    const fieldStyle = StyleSheet.flatten(emailBox!.props.style);
+    expect(fieldStyle.width).toBe('80%');
+    expect(fieldStyle.alignSelf).toBe('center');
   });
 
   it('shows the error line for wrong details', async () => {

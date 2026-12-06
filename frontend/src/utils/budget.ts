@@ -1,5 +1,5 @@
 // Budget math for setup step 5: the per-day line under the
-// total-budget slider. The line divides the total by the trip
+// editable total-budget field. The line divides the total by the trip
 // days from step 2 (inclusive, from tripDays) and rounds to the
 // nearest rupee. When either date is missing the length cannot
 // be worked out, so the line has no value instead of a crash:
